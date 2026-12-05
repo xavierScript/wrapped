@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// Group-scoped preferences for Telegram chats (strictly isolated by chatId)
+model GroupSettings {
+  chatId        String   @id
+  quietMode     Boolean  @default(false)
+  cooldownSec   Int      @default(30)
+  memoryEnabled Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+/// Group-scoped token investigation snapshots for Community Intelligence Memory
+model TokenSnapshot {
+  id           String   @id @default(cuid())
+  chatId       String
+  tokenAddress String
+  symbol       String
+  name         String?
+  priceUsd     Float?
+  liquidityUsd Float?
+  fdvUsd       Float?
+  volume24hUsd Float?
+  top10Pct     Float?
+  gtScore      Float?
+  riskLevel    String   // LOW | MODERATE | HIGH | EXTREME
+  summary      String
+  createdAt    DateTime @default(now())
+
+  @@index([chatId, tokenAddress, createdAt(sort: Desc)])
+  @@index([chatId, createdAt(sort: Desc)])
+}
+
+/// Proactive watchlist entries monitored via CoinGecko WebSocket (G1)
+model WatchlistItem {
+  id                   String    @id @default(cuid())
+  chatId               String
+  tokenAddress         String
+  symbol               String
+  baselinePriceUsd     Float?
+  baselineLiquidityUsd Float?
+  priceAlertPct        Float     @default(10)
+  liquidityDropPct     Float     @default(15)
+  lastAlertAt          DateTime?
+  active               Boolean   @default(true)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([chatId, tokenAddress])
+  @@index([active, tokenAddress])
+}
+
+/// Short-lived swap intents linking Telegram chat requests to the companion Web App
+model SwapIntent {
+  id           String   @id @default(cuid())
+  chatId       String
+  userId       String
+  inputMint    String
+  outputMint   String
+  inputSymbol  String
+  outputSymbol String
+  amountAtomic String
+  amountUi     String
+  status       String   @default("PENDING") // PENDING | SIMULATED | EXECUTED | EXPIRED
+  txSignature  String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([expiresAt])
+}
