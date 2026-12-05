@@ -10,6 +10,7 @@ import {
   loadEnv,
 } from "@wrapped/core";
 import { registerApiRoutes } from "./api/routes.js";
+import { registerSolanaActionRoutes } from "./api/actions.js";
 import { createWrappedBot } from "./bot/setupBot.js";
 import { CoinGeckoWatchlistMonitor } from "./watchers/coingeckoWatcher.js";
 
@@ -39,14 +40,23 @@ async function main() {
   // 1. Companion HTTP & Solana Actions API server (Fastify)
   const server = Fastify({ logger: true });
   await server.register(cors, {
-    origin: [env.WEB_APP_URL, "http://localhost:3000"],
+    origin: true,
   });
 
-  registerApiRoutes(server, { env, coingecko, llm, jupiter });
+  let watcher: CoinGeckoWatchlistMonitor | null = null;
+  let botInstance: ReturnType<typeof createWrappedBot> | null = null;
+
+  registerApiRoutes(server, {
+    env,
+    coingecko,
+    llm,
+    jupiter,
+    getBot: () => botInstance,
+  });
+  registerSolanaActionRoutes(server, { env, coingecko, jupiter });
   await server.listen({ port: env.BOT_API_PORT, host: "0.0.0.0" });
 
   // 2. Telegram Bot (grammY) + CoinGecko WebSocket G1 Proactive Monitor
-  let watcher: CoinGeckoWatchlistMonitor | null = null;
   const bot = createWrappedBot({
     env,
     coingecko,
@@ -56,6 +66,7 @@ async function main() {
       await watcher?.syncSubscriptions();
     },
   });
+  botInstance = bot;
 
   watcher = new CoinGeckoWatchlistMonitor(env, bot, {
     info: (m) => server.log.info(m),
