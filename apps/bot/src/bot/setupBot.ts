@@ -607,6 +607,8 @@ export function createWrappedBot(deps: BotDeps): Bot {
           "",
           `🔗 Review &amp; Simulate (non-custodial): <code>${escapeHtml(swapUrl)}</code>`,
           `<i>Wrapped never signs transactions on your behalf.</i>`,
+          "",
+          attributionFooter(),
         ].join("\n"),
         {
           parse_mode: "HTML",
