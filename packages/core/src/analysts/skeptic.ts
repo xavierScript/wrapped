@@ -1,0 +1,209 @@
+import type {
+  LiquidityAnalysis,
+  MarketAnalysis,
+  RiskLevel,
+  SecurityAnalysis,
+  SkepticAssessment,
+  SkepticFlag,
+} from "./types.js";
+
+/**
+ * Deterministic Skeptic Risk Engine.
+ * Evaluates verified CoinGecko metrics into explicit red flags, positives, and a 0-100 risk score.
+ * Never relies on LLM guesswork for core risk thresholds.
+ */
+export function evaluateSkepticRisk(input: {
+  market: MarketAnalysis;
+  liquidity: LiquidityAnalysis;
+  security: SecurityAnalysis;
+  dataLimitations: string[];
+}): SkepticAssessment {
+  const { market, liquidity, security, dataLimitations } = input;
+  const redFlags: SkepticFlag[] = [];
+  const positives: string[] = [];
+  let riskScore = 15; // Baseline crypto volatility risk
+
+  // --- Security / Authority Checks ---
+  if (security.isHoneypot === true) {
+    riskScore += 60;
+    redFlags.push({
+      severity: "critical",
+      category: "security",
+      message: "Token is flagged as a potential honeypot (selling may be blocked).",
+    });
+  }
+
+  if (security.mintAuthorityActive === true) {
+    riskScore += 20;
+    redFlags.push({
+      severity: "warning",
+      category: "security",
+      message: "Mint authority is still active — new tokens could be minted and dilute holders.",
+    });
+  } else if (security.mintAuthorityActive === false) {
+    positives.push("Mint authority is revoked.");
+  }
+
+  if (security.freezeAuthorityActive === true) {
+    riskScore += 25;
+    redFlags.push({
+      severity: "critical",
+      category: "security",
+      message: "Freeze authority is active — wallets holding this token could be frozen.",
+    });
+  } else if (security.freezeAuthorityActive === false) {
+    positives.push("Freeze authority is revoked.");
+  }
+
+  if (security.gtScore !== null) {
+    if (security.gtScore < 40) {
+      riskScore += 20;
+      redFlags.push({
+        severity: "warning",
+        category: "security",
+        message: `Low CoinGecko GT trust score (${security.gtScore.toFixed(0)}/100).`,
+      });
+    } else if (security.gtScore >= 75) {
+      riskScore -= 5;
+      positives.push(`Strong CoinGecko GT score (${security.gtScore.toFixed(0)}/100).`);
+    }
+  }
+
+  if (security.launchpadGraduated === false) {
+    riskScore += 15;
+    redFlags.push({
+      severity: "warning",
+      category: "liquidity",
+      message: "Still on a launchpad bonding curve (not yet graduated to main DEX pools).",
+    });
+  }
+
+  // --- Liquidity Checks ---
+  if (liquidity.totalLiquidityUsd === null) {
+    riskScore += 20;
+    redFlags.push({
+      severity: "warning",
+      category: "data_gap",
+      message: "Liquidity data is missing — impossible to verify exit depth.",
+    });
+  } else if (liquidity.totalLiquidityUsd < 10_000) {
+    riskScore += 35;
+    redFlags.push({
+      severity: "critical",
+      category: "liquidity",
+      message: `Very thin liquidity ($${Math.round(liquidity.totalLiquidityUsd).toLocaleString()}) — high slippage and hard to exit.`,
+    });
+  } else if (liquidity.totalLiquidityUsd < 50_000) {
+    riskScore += 20;
+    redFlags.push({
+      severity: "warning",
+      category: "liquidity",
+      message: `Modest liquidity ($${Math.round(liquidity.totalLiquidityUsd).toLocaleString()}) — medium/large trades may move the price sharply.`,
+    });
+  } else if (liquidity.totalLiquidityUsd >= 250_000) {
+    riskScore -= 5;
+    positives.push(
+      `Healthy pool liquidity ($${Math.round(liquidity.totalLiquidityUsd).toLocaleString()}).`,
+    );
+  }
+
+  if (liquidity.topPoolAgeHours !== null) {
+    if (liquidity.topPoolAgeHours < 24) {
+      riskScore += 20;
+      redFlags.push({
+        severity: "warning",
+        category: "liquidity",
+        message: `Top liquidity pool is very new (${liquidity.topPoolAgeHours.toFixed(1)} hours old).`,
+      });
+    } else if (liquidity.topPoolAgeHours >= 24 * 30) {
+      positives.push(
+        `Established pool (${Math.floor(liquidity.topPoolAgeHours / 24)} days old).`,
+      );
+    }
+  }
+
+  if (
+    liquidity.liquidityToFdvRatio !== null &&
+    market.fdvUsd !== null &&
+    market.fdvUsd > 1_000_000 &&
+    liquidity.liquidityToFdvRatio < 0.01
+  ) {
+    riskScore += 15;
+    redFlags.push({
+      severity: "warning",
+      category: "liquidity",
+      message: `Liquidity is only ${(liquidity.liquidityToFdvRatio * 100).toFixed(2)}% of FDV — valuation is thin relative to exit depth.`,
+    });
+  }
+
+  // --- Holder Concentration Checks ---
+  if (security.top10HolderPct !== null) {
+    if (security.top10HolderPct >= 60) {
+      riskScore += 30;
+      redFlags.push({
+        severity: "critical",
+        category: "holders",
+        message: `Top 10 holders control ${security.top10HolderPct.toFixed(1)}% of supply — high dump concentration risk.`,
+      });
+    } else if (security.top10HolderPct >= 35) {
+      riskScore += 15;
+      redFlags.push({
+        severity: "warning",
+        category: "holders",
+        message: `Top 10 holders own ${security.top10HolderPct.toFixed(1)}% of supply.`,
+      });
+    } else {
+      positives.push(
+        `Broadly distributed supply (top 10 hold ${security.top10HolderPct.toFixed(1)}%).`,
+      );
+    }
+  }
+
+  // --- Recent Sell Pressure Checks ---
+  if (liquidity.sellPressurePct !== null && liquidity.sellPressurePct >= 65) {
+    riskScore += 15;
+    redFlags.push({
+      severity: "warning",
+      category: "flow",
+      message: `Heavy recent sell pressure (${liquidity.sellPressurePct.toFixed(0)}% of recent pool volume is sells).`,
+    });
+  } else if (
+    liquidity.buys24h !== null &&
+    liquidity.sells24h !== null &&
+    liquidity.sells24h > 20 &&
+    liquidity.sells24h > liquidity.buys24h * 1.6
+  ) {
+    riskScore += 10;
+    redFlags.push({
+      severity: "warning",
+      category: "flow",
+      message: `24h sellers outnumber buyers (${liquidity.sells24h} sells vs ${liquidity.buys24h} buys).`,
+    });
+  }
+
+  if (market.coingeckoCoinId) {
+    positives.push("Listed and tracked on CoinGecko.");
+  }
+
+  // Clamp 0..100
+  riskScore = Math.max(0, Math.min(100, Math.round(riskScore)));
+
+  let riskLevel: RiskLevel;
+  if (riskScore >= 75 || security.isHoneypot === true) {
+    riskLevel = "EXTREME";
+  } else if (riskScore >= 50) {
+    riskLevel = "HIGH";
+  } else if (riskScore >= 28) {
+    riskLevel = "MODERATE";
+  } else {
+    riskLevel = "LOW";
+  }
+
+  return {
+    riskLevel,
+    riskScore,
+    redFlags,
+    positives,
+    dataLimitations,
+  };
+}

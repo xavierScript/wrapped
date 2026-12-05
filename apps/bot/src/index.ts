@@ -3,17 +3,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
-import { Bot } from "grammy";
 import {
-  COINGECKO_ATTRIBUTION,
   CoinGeckoClient,
   JupiterSwapClient,
   OpenRouterProvider,
   loadEnv,
 } from "@wrapped/core";
+import { registerApiRoutes } from "./api/routes.js";
+import { createWrappedBot } from "./bot/setupBot.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// Load root .env when running inside monorepo
 loadDotenv({ path: path.resolve(__dirname, "../../../.env") });
 
 async function main() {
@@ -42,49 +41,11 @@ async function main() {
     origin: [env.WEB_APP_URL, "http://localhost:3000"],
   });
 
-  server.get("/health", async () => ({
-    status: "ok",
-    service: "wrapped-bot",
-    coingeckoTier: env.COINGECKO_API_TIER,
-    llmModel: llm.defaultModel,
-    jupiterConfigured: Boolean(env.JUPITER_API_KEY),
-    attribution: COINGECKO_ATTRIBUTION,
-  }));
-
+  registerApiRoutes(server, { env, coingecko, llm, jupiter });
   await server.listen({ port: env.BOT_API_PORT, host: "0.0.0.0" });
 
   // 2. Telegram Bot (grammY)
-  const bot = new Bot(env.TELEGRAM_BOT_TOKEN);
-
-  bot.command("start", async (ctx) => {
-    await ctx.reply(
-      [
-        "👋 *Welcome to Wrapped*",
-        "",
-        "Your conversational crypto intelligence companion for Solana communities.",
-        "Paste any Solana token address, ask a question, or send a voice note / screenshot.",
-        "",
-        `_${COINGECKO_ATTRIBUTION.label}_`,
-      ].join("\n"),
-      { parse_mode: "Markdown" },
-    );
-  });
-
-  bot.command("ping", async (ctx) => {
-    try {
-      const status = await coingecko.ping();
-      await ctx.reply(
-        `✅ Wrapped is online.\nCoinGecko API: ${status.gecko_says}\nModel: \`${llm.defaultModel}\`\n\n_${COINGECKO_ATTRIBUTION.label}_`,
-        { parse_mode: "Markdown" },
-      );
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Unknown error";
-      await ctx.reply(`⚠️ Wrapped is online, but CoinGecko check failed: ${msg}`);
-    }
-  });
-
-  // Reference jupiter so unused-local strict checks pass during Milestone 1 foundation
-  void jupiter;
+  const bot = createWrappedBot({ env, coingecko, llm, jupiter });
 
   const shutdown = async () => {
     bot.stop();

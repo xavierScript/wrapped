@@ -294,6 +294,14 @@ export class CoinGeckoClient {
     });
   }
 
+  async searchSolanaPools(query: string, page = 1): Promise<OnchainPoolsResponse> {
+    return this.request("/onchain/search/pools", {
+      query,
+      network: "solana",
+      page,
+    });
+  }
+
   async getSolanaTokenTopHolders(
     address: string,
     options?: { holders?: number; includePnl?: boolean },
