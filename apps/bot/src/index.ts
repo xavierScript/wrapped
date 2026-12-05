@@ -11,6 +11,7 @@ import {
 } from "@wrapped/core";
 import { registerApiRoutes } from "./api/routes.js";
 import { createWrappedBot } from "./bot/setupBot.js";
+import { CoinGeckoWatchlistMonitor } from "./watchers/coingeckoWatcher.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 loadDotenv({ path: path.resolve(__dirname, "../../../.env") });
@@ -44,10 +45,27 @@ async function main() {
   registerApiRoutes(server, { env, coingecko, llm, jupiter });
   await server.listen({ port: env.BOT_API_PORT, host: "0.0.0.0" });
 
-  // 2. Telegram Bot (grammY)
-  const bot = createWrappedBot({ env, coingecko, llm, jupiter });
+  // 2. Telegram Bot (grammY) + CoinGecko WebSocket G1 Proactive Monitor
+  let watcher: CoinGeckoWatchlistMonitor | null = null;
+  const bot = createWrappedBot({
+    env,
+    coingecko,
+    llm,
+    jupiter,
+    onWatchlistChanged: async () => {
+      await watcher?.syncSubscriptions();
+    },
+  });
+
+  watcher = new CoinGeckoWatchlistMonitor(env, bot, {
+    info: (m) => server.log.info(m),
+    warn: (m) => server.log.warn(m),
+    error: (m) => server.log.error(m),
+  });
+  watcher.start();
 
   const shutdown = async () => {
+    watcher?.stop();
     bot.stop();
     await server.close();
     process.exit(0);

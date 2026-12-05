@@ -6,10 +6,18 @@ import {
   answerCryptoQuestion,
   compareSolanaTokens,
   detectMessageContext,
+  extractTokenFromScreenshot,
+  forgetChatMemory,
+  formatElapsedTime,
+  getRecentChatSnapshots,
   investigateSolanaToken,
   isLikelySolanaAddress,
+  isMemoryEnabled,
   prisma,
+  recordAndDiffTokenInvestigation,
   resolveSolanaTokenAddress,
+  setMemoryEnabled,
+  transcribeVoiceNote,
   type AppEnv,
   type CoinGeckoClient,
   type JupiterSwapClient,
@@ -29,9 +37,10 @@ export interface BotDeps {
   coingecko: CoinGeckoClient;
   llm: LLMProvider;
   jupiter: JupiterSwapClient;
+  onWatchlistChanged?: () => Promise<void>;
 }
 
-// Lightweight in-memory passive cooldown per (chatId:tokenAddress) to avoid group spam
+const MAX_MEDIA_BYTES = 5 * 1024 * 1024; // 5 MB safety cap
 const passiveCooldownMap = new Map<string, number>();
 const PASSIVE_COOLDOWN_MS = 20_000;
 
@@ -45,9 +54,71 @@ function checkAndSetCooldown(key: string): boolean {
   return true;
 }
 
+async function downloadTelegramFileBuffer(
+  bot: Bot,
+  botToken: string,
+  fileId: string,
+): Promise<{ buffer: Buffer; filePath: string }> {
+  const file = await bot.api.getFile(fileId);
+  if (!file.file_path) {
+    throw new Error("Telegram did not return a downloadable file path.");
+  }
+  if (file.file_size && file.file_size > MAX_MEDIA_BYTES) {
+    throw new Error("File is too large (max 5 MB).");
+  }
+  const url = `https://api.telegram.org/file/bot${botToken}/${file.file_path}`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to download Telegram media (${res.status}).`);
+  }
+  const arrayBuf = await res.arrayBuffer();
+  if (arrayBuf.byteLength > MAX_MEDIA_BYTES) {
+    throw new Error("Downloaded media exceeds 5 MB limit.");
+  }
+  return { buffer: Buffer.from(arrayBuf), filePath: file.file_path };
+}
+
 export function createWrappedBot(deps: BotDeps): Bot {
-  const { env, coingecko, llm, jupiter } = deps;
+  const { env, coingecko, llm, jupiter, onWatchlistChanged } = deps;
   const bot = new Bot(env.TELEGRAM_BOT_TOKEN);
+
+  async function notifyWatchlistChange() {
+    if (onWatchlistChanged) {
+      await onWatchlistChanged().catch(() => undefined);
+    }
+  }
+
+  async function addWatchItem(chatId: string, query: string) {
+    const resolved = await resolveSolanaTokenAddress(query, coingecko);
+    if (!resolved) {
+      throw new Error(`Could not resolve Solana token "${query}".`);
+    }
+    const token = await coingecko.getSolanaToken(resolved.address);
+    const attr = token.data.attributes;
+    const symbol = (attr.symbol ?? resolved.symbol ?? "TOKEN").toUpperCase();
+    const priceUsd = attr.price_usd ? Number(attr.price_usd) : null;
+    const liqUsd = attr.total_reserve_in_usd ? Number(attr.total_reserve_in_usd) : null;
+
+    await prisma.watchlistItem.upsert({
+      where: { chatId_tokenAddress: { chatId, tokenAddress: resolved.address } },
+      update: {
+        active: true,
+        symbol,
+        baselinePriceUsd: priceUsd,
+        baselineLiquidityUsd: liqUsd,
+      },
+      create: {
+        chatId,
+        tokenAddress: resolved.address,
+        symbol,
+        baselinePriceUsd: priceUsd,
+        baselineLiquidityUsd: liqUsd,
+      },
+    });
+
+    await notifyWatchlistChange();
+    return { address: resolved.address, symbol };
+  }
 
   bot.command("start", async (ctx) => {
     await ctx.reply(
@@ -58,10 +129,10 @@ export function createWrappedBot(deps: BotDeps): Bot {
         "",
         "<b>What you can do right here:</b>",
         "• Paste any <b>Solana token address</b> for an instant Pre-Swap Risk &amp; Liquidity Check",
-        "• <code>/check &lt;token_or_CA&gt;</code> — Full 4-role Market, Liquidity, Security &amp; Skeptic report",
-        "• <code>/compare &lt;tokenA&gt; &lt;tokenB&gt;</code> — Side-by-side comparison",
-        "• <code>/wallet &lt;solana_address&gt;</code> — Holdings &amp; realized/unrealized PnL",
-        "• Ask natural questions (e.g. <i>\"Is JUP safer than WIF?\"</i> or <i>\"Quote 0.1 SOL to USDC\"</i>)",
+        "• Send a <b>voice note</b> or <b>token screenshot</b> — Wrapped verifies live CoinGecko data",
+        "• <code>/check &lt;token&gt;</code> · <code>/compare &lt;A&gt; &lt;B&gt;</code> · <code>/wallet &lt;addr&gt;</code>",
+        "• <code>/watch &lt;token&gt;</code> — Live CoinGecko WebSocket liquidity &amp; price alerts",
+        "• <code>/memory</code> &amp; <code>/forget</code> — Group-scoped research memory &amp; privacy controls",
         "",
         attributionFooter(),
       ].join("\n"),
@@ -77,9 +148,14 @@ export function createWrappedBot(deps: BotDeps): Bot {
         "<code>/check &lt;symbol or CA&gt;</code> — Pre-swap safety, liquidity &amp; holder check",
         "<code>/compare &lt;A&gt; &lt;B&gt;</code> — Compare two Solana tokens",
         "<code>/wallet &lt;address&gt;</code> — Check Solana wallet holdings &amp; PnL",
+        "<code>/watch &lt;symbol or CA&gt;</code> — Monitor live liquidity drops &amp; price swings",
+        "<code>/watchlist</code> — View active watched tokens in this chat",
+        "<code>/unwatch &lt;symbol or CA&gt;</code> — Stop alerts for a token",
+        "<code>/memory [on|off]</code> — View recent chat checks or toggle memory",
+        "<code>/forget [symbol or CA]</code> — Erase chat memory (all or one token)",
         "<code>/ping</code> — Check CoinGecko Pro API &amp; active AI model",
         "",
-        "💡 <b>Group Tip:</b> Paste any Solana contract address or tag me in a group chat for instant context-aware checks.",
+        "🎙 <b>Voice &amp; Screenshots:</b> Send a voice note or chart screenshot in DM or reply to Wrapped in a group.",
         "",
         attributionFooter(),
       ].join("\n"),
@@ -109,9 +185,10 @@ export function createWrappedBot(deps: BotDeps): Bot {
   bot.command("check", async (ctx) => {
     const query = ctx.match?.trim();
     if (!query) {
-      await ctx.reply("Usage: <code>/check &lt;Solana address or symbol&gt;</code> (e.g. <code>/check JUP</code>)", {
-        parse_mode: "HTML",
-      });
+      await ctx.reply(
+        "Usage: <code>/check &lt;Solana address or symbol&gt;</code> (e.g. <code>/check JUP</code>)",
+        { parse_mode: "HTML" },
+      );
       return;
     }
 
@@ -129,10 +206,14 @@ export function createWrappedBot(deps: BotDeps): Bot {
       }
 
       const report = await investigateSolanaToken(resolved.address, { coingecko, llm });
+      const memoryDiff = await recordAndDiffTokenInvestigation(String(ctx.chat.id), report).catch(
+        () => null,
+      );
+
       await ctx.api.editMessageText(
         ctx.chat.id,
         waitMsg.message_id,
-        formatInvestigationCard(report),
+        formatInvestigationCard(report, memoryDiff),
         {
           parse_mode: "HTML",
           reply_markup: buildTokenKeyboard(resolved.address, env.WEB_APP_URL),
@@ -222,21 +303,165 @@ export function createWrappedBot(deps: BotDeps): Bot {
     }
   });
 
+  // --- Watchlist Commands (CoinGecko WebSocket G1) ---
+  bot.command("watch", async (ctx) => {
+    const query = ctx.match?.trim();
+    if (!query) {
+      await ctx.reply("Usage: <code>/watch &lt;Solana symbol or address&gt;</code>", {
+        parse_mode: "HTML",
+      });
+      return;
+    }
+    try {
+      const { address, symbol } = await addWatchItem(String(ctx.chat.id), query);
+      await ctx.reply(
+        `👁 Now watching <b>${escapeHtml(symbol)}</b> (<code>${escapeHtml(address)}</code>) via live CoinGecko WebSocket stream.\n<i>Alerts trigger on ±10% price moves or ≥15% liquidity drops.</i>`,
+        { parse_mode: "HTML" },
+      );
+    } catch (err) {
+      await ctx.reply(
+        `⚠️ Could not watch token: ${escapeHtml(err instanceof Error ? err.message : "Unknown error")}`,
+        { parse_mode: "HTML" },
+      );
+    }
+  });
+
+  bot.command("watchlist", async (ctx) => {
+    const items = await prisma.watchlistItem.findMany({
+      where: { chatId: String(ctx.chat.id), active: true },
+      orderBy: { createdAt: "desc" },
+    });
+
+    if (items.length === 0) {
+      await ctx.reply(
+        "👁 This chat isn't watching any tokens yet. Use <code>/watch JUP</code> or tap <b>Watch</b> on any token card.",
+        { parse_mode: "HTML" },
+      );
+      return;
+    }
+
+    const lines = [
+      `👁 <b>Active Watchlist (${items.length})</b>`,
+      "",
+      ...items.map(
+        (item) =>
+          `• <b>${escapeHtml(item.symbol)}</b> (<code>${escapeHtml(item.tokenAddress.slice(0, 6))}…${escapeHtml(item.tokenAddress.slice(-4))}</code>) — price ±${item.priceAlertPct}%, liq -${item.liquidityDropPct}%`,
+      ),
+      "",
+      "<i>Use /unwatch &lt;symbol or address&gt; to stop alerts.</i>",
+    ];
+    await ctx.reply(lines.join("\n"), { parse_mode: "HTML" });
+  });
+
+  bot.command("unwatch", async (ctx) => {
+    const query = ctx.match?.trim();
+    if (!query) {
+      await ctx.reply("Usage: <code>/unwatch &lt;symbol or address&gt;</code>", {
+        parse_mode: "HTML",
+      });
+      return;
+    }
+
+    const chatId = String(ctx.chat.id);
+    const resolved = await resolveSolanaTokenAddress(query, coingecko);
+    const updated = await prisma.watchlistItem.updateMany({
+      where: resolved
+        ? { chatId, tokenAddress: resolved.address, active: true }
+        : { chatId, symbol: query.replace(/^\$/, "").toUpperCase(), active: true },
+      data: { active: false },
+    });
+
+    if (updated.count === 0) {
+      await ctx.reply(`No active watch entry found for <b>${escapeHtml(query)}</b>.`, {
+        parse_mode: "HTML",
+      });
+      return;
+    }
+
+    await notifyWatchlistChange();
+    await ctx.reply(`🔕 Stopped watching <b>${escapeHtml(query.toUpperCase())}</b>.`, {
+      parse_mode: "HTML",
+    });
+  });
+
+  // --- Community Memory & Privacy Commands ---
+  bot.command("memory", async (ctx) => {
+    const arg = ctx.match?.trim().toLowerCase();
+    const chatId = String(ctx.chat.id);
+
+    if (arg === "on" || arg === "off") {
+      const enabled = arg === "on";
+      await setMemoryEnabled(chatId, enabled);
+      await ctx.reply(
+        enabled
+          ? "🧠 Community memory is now <b>ON</b> for this chat. Wrapped will remember investigations scoped strictly to this chat."
+          : "🔒 Community memory is now <b>OFF</b> for this chat. Future investigations will not be saved.",
+        { parse_mode: "HTML" },
+      );
+      return;
+    }
+
+    const [enabled, snapshots] = await Promise.all([
+      isMemoryEnabled(chatId),
+      getRecentChatSnapshots(chatId, 6),
+    ]);
+
+    if (snapshots.length === 0) {
+      await ctx.reply(
+        `🧠 <b>Chat Memory</b> (${enabled ? "ON" : "OFF"})\n\nNo saved token investigations yet. Paste a Solana CA or run <code>/check</code> to start building group context.\n<i>Controls: /memory off · /forget</i>`,
+        { parse_mode: "HTML" },
+      );
+      return;
+    }
+
+    const lines = [
+      `🧠 <b>Recent Chat Memory</b> (${enabled ? "ON" : "OFF"})`,
+      "",
+      ...snapshots.map(
+        (s) =>
+          `• <b>${escapeHtml(s.symbol)}</b> — ${escapeHtml(s.riskLevel)} (${formatElapsedTime(s.createdAt)})`,
+      ),
+      "",
+      "<i>Ask \"what changed since we checked JUP?\" or use /forget to clear history.</i>",
+    ];
+    await ctx.reply(lines.join("\n"), { parse_mode: "HTML" });
+  });
+
+  bot.command("forget", async (ctx) => {
+    const query = ctx.match?.trim();
+    const chatId = String(ctx.chat.id);
+
+    let tokenAddress: string | undefined;
+    if (query) {
+      const resolved = await resolveSolanaTokenAddress(query, coingecko);
+      tokenAddress = resolved?.address ?? query;
+    }
+
+    const deleted = await forgetChatMemory(chatId, tokenAddress);
+    await ctx.reply(
+      tokenAddress
+        ? `🧹 Erased ${deleted} stored snapshot(s) for <code>${escapeHtml(tokenAddress)}</code> in this chat.`
+        : `🧹 Erased all ${deleted} stored memory snapshot(s) for this chat.`,
+      { parse_mode: "HTML" },
+    );
+  });
+
   // --- Inline Keyboard Callbacks ---
   bot.callbackQuery(/^deep:([1-9A-HJ-NP-Za-km-z]{32,44})$/, async (ctx) => {
     const address = ctx.match[1]!;
     await ctx.answerCallbackQuery({ text: "Running Deep Dive investigation…" });
     const waitMsg = await ctx.reply("🔍 Running Deep Dive (full holders, pools & skeptic pass)…");
     try {
-      const report = await investigateSolanaToken(
-        address,
-        { coingecko, llm },
-        { deep: true },
-      );
+      const report = await investigateSolanaToken(address, { coingecko, llm }, { deep: true });
+      const memoryDiff = await recordAndDiffTokenInvestigation(
+        String(ctx.chat!.id),
+        report,
+      ).catch(() => null);
+
       await ctx.api.editMessageText(
         ctx.chat!.id,
         waitMsg.message_id,
-        formatInvestigationCard(report),
+        formatInvestigationCard(report, memoryDiff),
         {
           parse_mode: "HTML",
           reply_markup: buildTokenKeyboard(address, env.WEB_APP_URL),
@@ -287,32 +512,10 @@ export function createWrappedBot(deps: BotDeps): Bot {
     }
 
     try {
-      const token = await coingecko.getSolanaToken(address);
-      const attr = token.data.attributes;
-      const symbol = (attr.symbol ?? "TOKEN").toUpperCase();
-      const priceUsd = attr.price_usd ? Number(attr.price_usd) : null;
-      const liqUsd = attr.total_reserve_in_usd ? Number(attr.total_reserve_in_usd) : null;
-
-      await prisma.watchlistItem.upsert({
-        where: { chatId_tokenAddress: { chatId, tokenAddress: address } },
-        update: {
-          active: true,
-          symbol,
-          baselinePriceUsd: priceUsd,
-          baselineLiquidityUsd: liqUsd,
-        },
-        create: {
-          chatId,
-          tokenAddress: address,
-          symbol,
-          baselinePriceUsd: priceUsd,
-          baselineLiquidityUsd: liqUsd,
-        },
-      });
-
+      const { symbol } = await addWatchItem(chatId, address);
       await ctx.answerCallbackQuery({ text: `Watching ${symbol}!` });
       await ctx.reply(
-        `👁 Added <b>${escapeHtml(symbol)}</b> (<code>${escapeHtml(address)}</code>) to this chat's watchlist.\n<i>Alert triggers: ±10% price move or ≥15% liquidity drop.</i>`,
+        `👁 Added <b>${escapeHtml(symbol)}</b> (<code>${escapeHtml(address)}</code>) to this chat's live CoinGecko WebSocket watchlist.\n<i>Alert triggers: ±10% price move or ≥15% liquidity drop.</i>`,
         { parse_mode: "HTML" },
       );
     } catch (err) {
@@ -324,13 +527,34 @@ export function createWrappedBot(deps: BotDeps): Bot {
     }
   });
 
+  bot.callbackQuery(/^unwatch:([1-9A-HJ-NP-Za-km-z]{32,44})$/, async (ctx) => {
+    const address = ctx.match[1]!;
+    const chatId = String(ctx.chat?.id ?? "");
+    if (!chatId) {
+      await ctx.answerCallbackQuery({ text: "Could not identify chat." });
+      return;
+    }
+
+    await prisma.watchlistItem.updateMany({
+      where: { chatId, tokenAddress: address, active: true },
+      data: { active: false },
+    });
+    await notifyWatchlistChange();
+    await ctx.answerCallbackQuery({ text: "Removed from watchlist." });
+    await ctx.reply(`🔕 Stopped watching <code>${escapeHtml(address)}</code>.`, {
+      parse_mode: "HTML",
+    });
+  });
+
   bot.callbackQuery(/^quote:([1-9A-HJ-NP-Za-km-z]{32,44})$/, async (ctx) => {
     const outputMint = ctx.match[1]!;
     const chatId = String(ctx.chat?.id ?? "");
     const userId = String(ctx.from?.id ?? "");
 
     if (outputMint === WELL_KNOWN_SOLANA_MINTS.SOL) {
-      await ctx.answerCallbackQuery({ text: "Token is already SOL — try /compare or ask to swap to USDC!" });
+      await ctx.answerCallbackQuery({
+        text: "Token is already SOL — try /compare or ask to swap to USDC!",
+      });
       return;
     }
 
@@ -349,7 +573,10 @@ export function createWrappedBot(deps: BotDeps): Bot {
       const outSymbol = (tokenMeta?.data?.attributes?.symbol ?? "TOKEN").toUpperCase();
       const outDecimals = tokenMeta?.data?.attributes?.decimals ?? 6;
       const outUi = Number(order.outAmount) / 10 ** outDecimals;
-      const impact = order.priceImpactPct !== undefined ? `${Number(order.priceImpactPct).toFixed(2)}%` : "N/A";
+      const impact =
+        order.priceImpactPct !== undefined
+          ? `${Number(order.priceImpactPct).toFixed(2)}%`
+          : "N/A";
 
       const intent = await prisma.swapIntent.create({
         data: {
@@ -395,10 +622,196 @@ export function createWrappedBot(deps: BotDeps): Bot {
     }
   });
 
-  // --- Context-Aware Group & DM Message Handler ---
+  // --- Multimodal Handler 1: Telegram Voice Notes (.ogg) ---
+  bot.on("message:voice", async (ctx) => {
+    const isPrivateChat = ctx.chat.type === "private";
+    const isReplyToBot = Boolean(
+      ctx.message.reply_to_message?.from?.id &&
+        ctx.me?.id &&
+        ctx.message.reply_to_message.from.id === ctx.me.id,
+    );
+
+    const voice = ctx.message.voice;
+    // In groups, only listen to voice notes that reply to Wrapped or are short (<= 45s)
+    if (!isPrivateChat && !isReplyToBot && voice.duration > 45) {
+      return;
+    }
+
+    const waitMsg = isPrivateChat || isReplyToBot
+      ? await ctx.reply("🎙 Listening to your voice note…", {
+          reply_parameters: { message_id: ctx.message.message_id },
+        })
+      : null;
+
+    try {
+      const { buffer } = await downloadTelegramFileBuffer(
+        bot,
+        env.TELEGRAM_BOT_TOKEN,
+        voice.file_id,
+      );
+      const extracted = await transcribeVoiceNote(buffer.toString("base64"), "ogg", llm);
+
+      // In groups where the user didn't directly reply to Wrapped, only respond if they addressed Wrapped or asked about a token
+      if (
+        !isPrivateChat &&
+        !isReplyToBot &&
+        !/\bwrapped\b/i.test(extracted.transcript) &&
+        !extracted.tokenQuery
+      ) {
+        return;
+      }
+
+      const statusMsg =
+        waitMsg ??
+        (await ctx.reply(`🎙 <i>"${escapeHtml(extracted.transcript)}"</i>\n\n🔎 Checking verified CoinGecko data…`, {
+          parse_mode: "HTML",
+          reply_parameters: { message_id: ctx.message.message_id },
+        }));
+
+      if (waitMsg) {
+        await ctx.api.editMessageText(
+          ctx.chat.id,
+          waitMsg.message_id,
+          `🎙 <i>"${escapeHtml(extracted.transcript)}"</i>\n\n🔎 Checking verified CoinGecko data…`,
+          { parse_mode: "HTML" },
+        );
+      }
+
+      const qa = await answerCryptoQuestion(
+        extracted.transcript,
+        { coingecko, llm, jupiter },
+        extracted.tokenQuery ? `Token mentioned in voice note: ${extracted.tokenQuery}` : undefined,
+        String(ctx.chat.id),
+      );
+
+      let extraSwapLine = "";
+      if (qa.swapProposal) {
+        const intent = await prisma.swapIntent.create({
+          data: {
+            chatId: String(ctx.chat.id),
+            userId: String(ctx.from?.id ?? ""),
+            inputMint: qa.swapProposal.inputMint,
+            outputMint: qa.swapProposal.outputMint,
+            inputSymbol: qa.swapProposal.inputSymbol,
+            outputSymbol: qa.swapProposal.outputSymbol,
+            amountAtomic: qa.swapProposal.amountAtomic,
+            amountUi: qa.swapProposal.amountUi,
+            expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+          },
+        });
+        const swapUrl = `${env.WEB_APP_URL.replace(/\/$/, "")}/swap/${intent.id}`;
+        extraSwapLine = `\n\n🔗 <b>Review &amp; Simulate Swap:</b> <code>${escapeHtml(swapUrl)}</code>`;
+      }
+
+      await ctx.api.editMessageText(
+        ctx.chat.id,
+        statusMsg.message_id,
+        `🎙 <i>"${escapeHtml(extracted.transcript)}"</i>\n\n${escapeHtml(qa.answer)}${extraSwapLine}\n\n${attributionFooter()}`,
+        { parse_mode: "HTML", link_preview_options: { is_disabled: true } },
+      );
+    } catch (err) {
+      const msg = `⚠️ Couldn't process voice note: ${escapeHtml(err instanceof Error ? err.message : "Unknown error")}`;
+      if (waitMsg) {
+        await ctx.api.editMessageText(ctx.chat.id, waitMsg.message_id, msg, { parse_mode: "HTML" });
+      } else if (isPrivateChat) {
+        await ctx.reply(msg, { parse_mode: "HTML" });
+      }
+    }
+  });
+
+  // --- Multimodal Handler 2: Token & Chart Screenshots ---
+  bot.on("message:photo", async (ctx) => {
+    const isPrivateChat = ctx.chat.type === "private";
+    const isReplyToBot = Boolean(
+      ctx.message.reply_to_message?.from?.id &&
+        ctx.me?.id &&
+        ctx.message.reply_to_message.from.id === ctx.me.id,
+    );
+    const caption = ctx.message.caption?.trim();
+
+    if (!isPrivateChat && !isReplyToBot) {
+      if (!caption) return;
+      const detected = detectMessageContext({
+        text: caption,
+        isPrivateChat: false,
+        botUsername: ctx.me?.username ?? env.TELEGRAM_BOT_USERNAME,
+      });
+      if (!detected.shouldRespond) return;
+    }
+
+    const photos = ctx.message.photo;
+    const largest = photos[photos.length - 1];
+    if (!largest) return;
+
+    const waitMsg = await ctx.reply("🖼 Inspecting screenshot & verifying live CoinGecko data…", {
+      reply_parameters: { message_id: ctx.message.message_id },
+    });
+
+    try {
+      const { buffer } = await downloadTelegramFileBuffer(
+        bot,
+        env.TELEGRAM_BOT_TOKEN,
+        largest.file_id,
+      );
+      const dataUrl = `data:image/jpeg;base64,${buffer.toString("base64")}`;
+      const extracted = await extractTokenFromScreenshot(dataUrl, caption, llm);
+
+      const candidateQuery =
+        extracted.tokenAddress ?? extracted.tokenSymbol ?? extracted.tokenName;
+
+      if (!extracted.isCryptoRelated || !candidateQuery) {
+        await ctx.api.editMessageText(
+          ctx.chat.id,
+          waitMsg.message_id,
+          "🖼 I couldn't spot a Solana token symbol or contract address in that screenshot. Try adding the mint address in the caption!",
+        );
+        return;
+      }
+
+      const resolved = await resolveSolanaTokenAddress(candidateQuery, coingecko);
+      if (!resolved) {
+        await ctx.api.editMessageText(
+          ctx.chat.id,
+          waitMsg.message_id,
+          `🖼 Spotted <b>${escapeHtml(candidateQuery)}</b> in your screenshot, but couldn't resolve a Solana mint address. Paste the contract address and I'll verify it!`,
+          { parse_mode: "HTML" },
+        );
+        return;
+      }
+
+      const report = await investigateSolanaToken(
+        resolved.address,
+        { coingecko, llm },
+        { userQuestion: extracted.userQuestion ?? undefined },
+      );
+      const memoryDiff = await recordAndDiffTokenInvestigation(
+        String(ctx.chat.id),
+        report,
+      ).catch(() => null);
+
+      await ctx.api.editMessageText(
+        ctx.chat.id,
+        waitMsg.message_id,
+        formatInvestigationCard(report, memoryDiff),
+        {
+          parse_mode: "HTML",
+          reply_markup: buildTokenKeyboard(resolved.address, env.WEB_APP_URL),
+          link_preview_options: { is_disabled: true },
+        },
+      );
+    } catch (err) {
+      await ctx.api.editMessageText(
+        ctx.chat.id,
+        waitMsg.message_id,
+        `⚠️ Couldn't analyze screenshot: ${escapeHtml(err instanceof Error ? err.message : "Unknown error")}`,
+        { parse_mode: "HTML" },
+      );
+    }
+  });
+
+  // --- Context-Aware Group & DM Text Handler ---
   bot.on("message:text", async (ctx) => {
     const text = ctx.message.text;
-    // Commands are already handled above
     if (text.startsWith("/")) return;
 
     const isPrivateChat = ctx.chat.type === "private";
@@ -419,7 +832,6 @@ export function createWrappedBot(deps: BotDeps): Bot {
       return;
     }
 
-    // Fast path: user pasted a Solana contract address directly (without a complex multi-part question)
     if (
       detected.solanaAddresses.length === 1 &&
       !detected.hasQuestion &&
@@ -436,10 +848,15 @@ export function createWrappedBot(deps: BotDeps): Bot {
 
       try {
         const report = await investigateSolanaToken(address, { coingecko, llm });
+        const memoryDiff = await recordAndDiffTokenInvestigation(
+          String(ctx.chat.id),
+          report,
+        ).catch(() => null);
+
         await ctx.api.editMessageText(
           ctx.chat.id,
           waitMsg.message_id,
-          formatInvestigationCard(report),
+          formatInvestigationCard(report, memoryDiff),
           {
             parse_mode: "HTML",
             reply_markup: buildTokenKeyboard(address, env.WEB_APP_URL),
@@ -457,7 +874,6 @@ export function createWrappedBot(deps: BotDeps): Bot {
       return;
     }
 
-    // Conversational path: run OpenRouter tool-calling Q&A orchestrator
     await ctx.api.sendChatAction(ctx.chat.id, "typing").catch(() => undefined);
     try {
       const contextHint =
@@ -471,6 +887,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
         text,
         { coingecko, llm, jupiter },
         contextHint,
+        String(ctx.chat.id),
       );
 
       let extraSwapLine = "";

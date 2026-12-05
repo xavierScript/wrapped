@@ -5,6 +5,12 @@ import { resolveSolanaTokenAddress } from "../utils/context.js";
 import { compareSolanaTokens } from "../analysts/comparator.js";
 import { investigateSolanaToken } from "../analysts/investigator.js";
 import { analyzeSolanaWallet } from "../analysts/walletAnalyzer.js";
+import {
+  computeSnapshotDiff,
+  getLatestTokenSnapshot,
+  getRecentChatSnapshots,
+  isMemoryEnabled,
+} from "../memory/communityMemory.js";
 
 const QA_TOOLS: LLMToolDefinition[] = [
   {
@@ -88,6 +94,23 @@ const QA_TOOLS: LLMToolDefinition[] = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "get_group_memory",
+      description:
+        "Retrieve this chat's previous token investigations or check what has changed for a specific token since this group last checked it. Strictly scoped to the current chat.",
+      parameters: {
+        type: "object",
+        properties: {
+          tokenQuery: {
+            type: "string",
+            description: "Optional Solana token symbol or address to compare against last snapshot",
+          },
+        },
+      },
+    },
+  },
 ];
 
 export interface QAResponse {
@@ -123,6 +146,7 @@ export async function answerCryptoQuestion(
     jupiter: JupiterSwapClient;
   },
   contextHint?: string,
+  chatId?: string,
 ): Promise<QAResponse> {
   const systemPrompt = [
     "You are Wrapped, a helpful, beginner-friendly Solana crypto intelligence companion living in Telegram.",
@@ -291,6 +315,60 @@ export async function answerCryptoQuestion(
                 router: order.router,
                 note: "Quote only — user must approve and sign via the Wrapped companion link.",
               };
+            }
+          }
+        } else if (fnName === "get_group_memory") {
+          if (!chatId) {
+            toolOutput = { error: "Chat memory is unavailable in this context." };
+          } else {
+            const enabled = await isMemoryEnabled(chatId);
+            if (!enabled) {
+              toolOutput = { memoryEnabled: false, note: "Memory is turned off for this chat." };
+            } else {
+              const tokenQuery = args.tokenQuery ? String(args.tokenQuery).trim() : "";
+              if (tokenQuery) {
+                const resolved = await resolveSolanaTokenAddress(tokenQuery, deps.coingecko);
+                if (!resolved) {
+                  toolOutput = { error: `Could not resolve token "${tokenQuery}".` };
+                } else {
+                  const prev = await getLatestTokenSnapshot(chatId, resolved.address);
+                  if (!prev) {
+                    toolOutput = {
+                      found: false,
+                      message: `This chat has no previous recorded investigation for ${tokenQuery}.`,
+                    };
+                  } else {
+                    const live = await investigateSolanaToken(resolved.address, {
+                      coingecko: deps.coingecko,
+                      llm: deps.llm,
+                    });
+                    const diff = computeSnapshotDiff(prev, live);
+                    toolOutput = {
+                      found: true,
+                      previous: prev,
+                      current: {
+                        priceUsd: live.market.priceUsd,
+                        liquidityUsd: live.liquidity.totalLiquidityUsd,
+                        top10Pct: live.security.top10HolderPct,
+                        riskLevel: live.skeptic.riskLevel,
+                      },
+                      diff,
+                    };
+                  }
+                }
+              } else {
+                const recent = await getRecentChatSnapshots(chatId, 8);
+                toolOutput = {
+                  recentInvestigations: recent.map((r) => ({
+                    symbol: r.symbol,
+                    tokenAddress: r.tokenAddress,
+                    priceUsd: r.priceUsd,
+                    liquidityUsd: r.liquidityUsd,
+                    riskLevel: r.riskLevel,
+                    checkedAt: r.createdAt.toISOString(),
+                  })),
+                };
+              }
             }
           }
         } else {

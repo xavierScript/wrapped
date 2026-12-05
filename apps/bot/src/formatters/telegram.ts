@@ -3,6 +3,7 @@ import {
   COINGECKO_ATTRIBUTION,
   formatCompactPrice,
   type RiskLevel,
+  type SnapshotDiff,
   type TokenComparisonReport,
   type TokenInvestigationReport,
   type WalletReport,
@@ -62,7 +63,10 @@ export function attributionFooter(): string {
   return `<i><a href="${COINGECKO_ATTRIBUTION.url}">${COINGECKO_ATTRIBUTION.label}</a> · Risk indicators are not financial advice.</i>`;
 }
 
-export function formatInvestigationCard(report: TokenInvestigationReport): string {
+export function formatInvestigationCard(
+  report: TokenInvestigationReport,
+  memoryDiff?: SnapshotDiff | null,
+): string {
   const { market, liquidity, security, skeptic } = report;
   const priceStr = market.priceUsd !== null ? `$${formatCompactPrice(market.priceUsd)}` : "N/A";
   const headerTag = report.deepMode ? "🔍 <b>Deep Investigation</b>" : "🧪 <b>Pre-Swap Check</b>";
@@ -115,6 +119,13 @@ export function formatInvestigationCard(report: TokenInvestigationReport): strin
         `• #${h.rank} <code>${short}</code>${label}: ${h.percentage?.toFixed(2) ?? "?"}%${pnl}`,
       );
     }
+  }
+
+  if (memoryDiff && memoryDiff.bullets.length > 0) {
+    lines.push("");
+    lines.push(
+      `🧠 <b>Since last check (${escapeHtml(memoryDiff.elapsedLabel)}):</b> ${escapeHtml(memoryDiff.bullets.join(" · "))}`,
+    );
   }
 
   if (skeptic.dataLimitations.length > 0) {
