@@ -1,11 +1,47 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #f8f7f4;
+  --color-stone-tint: #f1efea;
+  --color-hairline: #e7e5de;
+  --color-hairline-strong: #d6d3c9;
+  --color-ink: #141518;
+  --color-ink-secondary: #575a63;
+  --color-ink-muted: #878a94;
+  --color-spruce: #0f5c4d;
+  --color-spruce-hover: #0b463b;
+  --color-spruce-tint: #ebf5f2;
+}
+
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  background-color: #090b10;
-  color: #f3f5f9;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #f8f7f4;
+  color: #141518;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5de;
+  box-shadow: 0 1px 2px rgba(20, 21, 24, 0.03), 0 1px 1px rgba(20, 21, 24, 0.02);
+}
+
+.surface-elevated {
+  background-color: #ffffff;
+  border: 1px solid #e7e5de;
+  box-shadow:
+    0 1px 2px rgba(20, 21, 24, 0.04),
+    0 8px 24px -8px rgba(20, 21, 24, 0.06);
 }

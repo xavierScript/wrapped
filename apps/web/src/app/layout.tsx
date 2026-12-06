@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Wrapped — Conversational Crypto Intelligence for Solana",
+  title: "Wrapped — Solana Intelligence for Everyday Conversations",
   description:
-    "Inspect Solana tokens, compare liquidity, track watchlists, and simulate or execute Jupiter swaps right from your Telegram conversations.",
+    "Plain-English Solana token risk checks, liquidity verification, wallet PnL, and non-custodial Jupiter swaps bridged directly from Telegram.",
 };
 
 export default function RootLayout({
@@ -14,8 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">
+    <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-[#F8F7F4] text-[#141518] antialiased selection:bg-[#0F5C4D]/15 selection:text-[#0F5C4D]">
         <Providers>{children}</Providers>
       </body>
     </html>
