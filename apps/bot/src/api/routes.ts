@@ -88,14 +88,21 @@ async function simulateBase64Transaction(
 export function registerApiRoutes(server: FastifyInstance, deps: ApiRouteDeps): void {
   const { env, coingecko, llm, jupiter, getBot } = deps;
 
-  server.get("/health", async () => ({
-    status: "ok",
-    service: "wrapped-bot",
-    coingeckoTier: env.COINGECKO_API_TIER,
-    llmModel: llm.defaultModel,
-    jupiterConfigured: Boolean(env.JUPITER_API_KEY),
-    attribution: COINGECKO_ATTRIBUTION,
-  }));
+  server.get("/health", async () => {
+    const bot = getBot?.();
+    const liveUsername = bot && bot.isInited() ? bot.botInfo.username : undefined;
+    const rawUsername = (liveUsername ?? env.TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, "").trim();
+
+    return {
+      status: "ok",
+      service: "wrapped-bot",
+      botUsername: rawUsername || null,
+      coingeckoTier: env.COINGECKO_API_TIER,
+      llmModel: llm.defaultModel,
+      jupiterConfigured: Boolean(env.JUPITER_API_KEY),
+      attribution: COINGECKO_ATTRIBUTION,
+    };
+  });
 
   // --- Token Investigation & OHLCV Proxy ---
   server.get<{ Params: { address: string }; Querystring: { deep?: string } }>(

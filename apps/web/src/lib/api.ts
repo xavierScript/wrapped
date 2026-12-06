@@ -1,6 +1,36 @@
-export const BOT_API_URL = (
-  process.env.NEXT_PUBLIC_BOT_API_URL ?? "http://localhost:3001"
-).replace(/\/$/, "");
+function normalizeBotApiUrl(raw: string | undefined): string {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return "http://localhost:3001";
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  return withProtocol.replace(/\/+$/, "");
+}
+
+export const BOT_API_URL = normalizeBotApiUrl(process.env.NEXT_PUBLIC_BOT_API_URL);
+
+export const FALLBACK_BOT_USERNAME = (
+  process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? ""
+)
+  .replace(/^@/, "")
+  .trim();
+
+export interface BotHealthResponse {
+  status: string;
+  service: string;
+  botUsername?: string | null;
+  coingeckoTier?: string;
+  llmModel?: string;
+  jupiterConfigured?: boolean;
+}
+
+export function getTelegramDmUrl(username: string | null | undefined): string | null {
+  const clean = (username ?? FALLBACK_BOT_USERNAME).replace(/^@/, "").trim();
+  return clean ? `https://t.me/${clean}` : null;
+}
+
+export function getTelegramGroupUrl(username: string | null | undefined): string | null {
+  const clean = (username ?? FALLBACK_BOT_USERNAME).replace(/^@/, "").trim();
+  return clean ? `https://t.me/${clean}?startgroup=true` : null;
+}
 
 export type RiskLevel = "LOW" | "MODERATE" | "HIGH" | "EXTREME";
 
@@ -144,16 +174,21 @@ export function formatPrice(val: number | null | undefined): string {
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BOT_API_URL}${path}`, {
+  const url = `${BOT_API_URL}${path}`;
+  const res = await fetch(url, {
     ...init,
     headers: {
       "Content-Type": "application/json",
       ...(init?.headers ?? {}),
     },
   });
-  const body = (await res.json().catch(() => ({}))) as { error?: string };
+  const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
   if (!res.ok) {
-    throw new Error(body.error ?? `Request failed (${res.status})`);
+    throw new Error(
+      body.error ??
+      body.message ??
+      `Request failed (${res.status}) calling ${BOT_API_URL}${path}`,
+    );
   }
   return body as T;
 }
