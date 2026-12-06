@@ -54,7 +54,8 @@ async function main() {
     getBot: () => botInstance,
   });
   registerSolanaActionRoutes(server, { env, coingecko, jupiter });
-  await server.listen({ port: env.BOT_API_PORT, host: "0.0.0.0" });
+  const listenPort = Number(process.env.PORT) || env.BOT_API_PORT;
+  await server.listen({ port: listenPort, host: "0.0.0.0" });
 
   // 2. Telegram Bot (grammY) + CoinGecko WebSocket G1 Proactive Monitor
   const bot = createWrappedBot({

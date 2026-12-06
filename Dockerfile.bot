@@ -1,0 +1,29 @@
+# Production Dockerfile for @wrapped/bot (grammY + Fastify API + CoinGecko WebSocket G1)
+# Works on Railway, Render, Fly.io, or any Docker host.
+
+FROM node:24-slim AS base
+RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN corepack enable
+
+WORKDIR /app
+
+# Copy workspace manifests first for optimal Docker layer caching
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+COPY packages/core/package.json ./packages/core/package.json
+COPY packages/core/prisma ./packages/core/prisma
+COPY apps/bot/package.json ./apps/bot/package.json
+
+RUN pnpm install --frozen-lockfile --filter @wrapped/core... --filter @wrapped/bot...
+
+# Copy source and build core + bot
+COPY packages/core ./packages/core
+COPY apps/bot ./apps/bot
+
+RUN pnpm --filter @wrapped/core db:generate
+RUN pnpm --filter @wrapped/core build
+RUN pnpm --filter @wrapped/bot build
+
+ENV NODE_ENV=production
+EXPOSE 3001
+
+CMD ["node", "apps/bot/dist/index.js"]

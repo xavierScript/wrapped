@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: wrapped-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile.bot
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_API_TIER
+        value: pro
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: google/gemini-2.5-flash
+      - key: OPENROUTER_DEEP_MODEL
+        value: google/gemini-2.5-flash
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JUPITER_API_KEY
+        sync: false
+      - key: SOLANA_RPC_URL
+        value: https://api.mainnet-beta.solana.com
+      - key: WEB_APP_URL
+        sync: false
+      - key: OPENROUTER_SITE_URL
+        sync: false
+      - key: BOT_API_BASE_URL
+        sync: false
