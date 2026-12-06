@@ -68,7 +68,7 @@ export default function HomePage() {
           {/* Left: Consumer Utility Entry */}
           <div className="lg:col-span-7">
             <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#141518] sm:text-[42px] sm:leading-[1.12]">
-              Ask, check, and act on Solana — without leaving your chat.
+              Ask, check, and act on Solana, without leaving your chat.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#575A63]">
               Paste a token address, send a voice note, or share a chart screenshot in Telegram or
