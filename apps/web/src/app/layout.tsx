@@ -18,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Wrapped — Solana Intelligence for Everyday Conversations",
+  title: "Wrapped — Ask, check, and act on Solana without leaving your chat",
   description:
-    "Plain-English Solana token risk checks, liquidity verification, wallet PnL, and non-custodial Jupiter swaps bridged directly from Telegram.",
+    "Paste a token address, send a voice note, or share a chart screenshot in Telegram or on the web. Check live Solana data, track group memory and liquidity alerts, and swap safely with your own wallet.",
 };
 
 export default function RootLayout({

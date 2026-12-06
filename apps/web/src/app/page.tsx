@@ -68,12 +68,13 @@ export default function HomePage() {
           {/* Left: Consumer Utility Entry */}
           <div className="lg:col-span-7">
             <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#141518] sm:text-[42px] sm:leading-[1.12]">
-              Know what you’re buying before you swap on Solana.
+              Ask, check, and act on Solana — without leaving your chat.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#575A63]">
-              Wrapped lives inside your Telegram groups and right here on the web. Paste a token
-              address, send a voice note, or share a chart screenshot — Wrapped checks live
-              CoinGecko liquidity, holder risk, and Jupiter swap routes in plain English.
+              Paste a token address, send a voice note, or share a chart screenshot in Telegram or
+              here on the web. Wrapped checks live market and onchain data, remembers what your
+              group looked at before, watches for liquidity drops, and lets you swap safely with
+              your own wallet.
             </p>
 
             {/* Elevated Address Search Bar */}
