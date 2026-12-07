@@ -64,12 +64,45 @@ export interface SkepticAssessment {
   dataLimitations: string[];
 }
 
+export type ExitTestStatus =
+  | "PASS"
+  | "HIGH_SLIPPAGE"
+  | "EXIT_TRAP"
+  | "NO_BUY_ROUTE"
+  | "NATIVE_SOL"
+  | "UNAVAILABLE";
+
+export interface RoundTripExitTestResult {
+  status: ExitTestStatus;
+  testAmountUsd: number;
+  estimatedReturnUsd: number | null;
+  roundTripRetentionPct: number | null;
+  roundTripLossPct: number | null;
+  forwardPriceImpactPct: number | null;
+  reversePriceImpactPct: number | null;
+  canSellBack: boolean;
+  summary: string;
+}
+
+export interface WhaleShockResult {
+  topHolderAddress: string;
+  topHolderLabel: string | null;
+  topHolderValueUsd: number;
+  topHolderPct: number | null;
+  poolLiquidityUsd: number;
+  whaleToLiquidityMultiple: number;
+  severity: "LOW" | "WARNING" | "CRITICAL";
+  summary: string;
+}
+
 export interface TokenInvestigationReport {
   address: string;
   investigatedAt: string;
   market: MarketAnalysis;
   liquidity: LiquidityAnalysis;
   security: SecurityAnalysis;
+  exitTest?: RoundTripExitTestResult | null;
+  whaleShock?: WhaleShockResult | null;
   skeptic: SkepticAssessment;
   plainEnglishSummary: string;
   skepticVerdict: string;

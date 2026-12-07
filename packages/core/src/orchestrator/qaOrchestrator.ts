@@ -218,6 +218,7 @@ export async function answerCryptoQuestion(
             toolOutput = await investigateSolanaToken(resolved.address, {
               coingecko: deps.coingecko,
               llm: deps.llm,
+              jupiter: deps.jupiter,
             });
           }
         } else if (fnName === "compare_solana_tokens") {

@@ -206,7 +206,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
         return;
       }
 
-      const report = await investigateSolanaToken(resolved.address, { coingecko, llm });
+      const report = await investigateSolanaToken(resolved.address, { coingecko, llm, jupiter });
       const memoryDiff = await recordAndDiffTokenInvestigation(String(ctx.chat.id), report).catch(
         () => null,
       );
@@ -453,7 +453,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
     await ctx.answerCallbackQuery({ text: "Running Deep Dive investigation…" });
     const waitMsg = await ctx.reply("🔍 Running Deep Dive (full holders, pools & skeptic pass)…");
     try {
-      const report = await investigateSolanaToken(address, { coingecko, llm }, { deep: true });
+      const report = await investigateSolanaToken(address, { coingecko, llm, jupiter }, { deep: true });
       const memoryDiff = await recordAndDiffTokenInvestigation(
         String(ctx.chat!.id),
         report,
@@ -784,7 +784,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
 
       const report = await investigateSolanaToken(
         resolved.address,
-        { coingecko, llm },
+        { coingecko, llm, jupiter },
         { userQuestion: extracted.userQuestion ?? undefined },
       );
       const memoryDiff = await recordAndDiffTokenInvestigation(
@@ -850,7 +850,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
       });
 
       try {
-        const report = await investigateSolanaToken(address, { coingecko, llm });
+        const report = await investigateSolanaToken(address, { coingecko, llm, jupiter });
         const memoryDiff = await recordAndDiffTokenInvestigation(
           String(ctx.chat.id),
           report,

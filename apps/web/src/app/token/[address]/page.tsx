@@ -17,6 +17,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { CopyButton } from "@/components/CopyButton";
 import { OhlcvChart } from "@/components/OhlcvChart";
+import { RealityCheckCard } from "@/components/RealityCheckCard";
 import { RiskBadge, RiskMeterBar } from "@/components/RiskBadge";
 import {
   apiFetch,
@@ -303,6 +304,9 @@ export default function TokenDetailPage() {
                     </div>
                   )}
                 </section>
+
+                {/* 1.5. Plain-English Reality Check ($100 Round-Trip + Whale Shock) */}
+                <RealityCheckCard exitTest={report.exitTest} whaleShock={report.whaleShock} />
 
                 {/* 2. Interactive 24h OHLCV Area Chart */}
                 {report.ohlcv24h && report.ohlcv24h.length > 1 && (

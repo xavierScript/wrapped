@@ -34,6 +34,37 @@ export function getTelegramGroupUrl(username: string | null | undefined): string
 
 export type RiskLevel = "LOW" | "MODERATE" | "HIGH" | "EXTREME";
 
+export type ExitTestStatus =
+  | "PASS"
+  | "HIGH_SLIPPAGE"
+  | "EXIT_TRAP"
+  | "NO_BUY_ROUTE"
+  | "NATIVE_SOL"
+  | "UNAVAILABLE";
+
+export interface RoundTripExitTestResponse {
+  status: ExitTestStatus;
+  testAmountUsd: number;
+  estimatedReturnUsd: number | null;
+  roundTripRetentionPct: number | null;
+  roundTripLossPct: number | null;
+  forwardPriceImpactPct: number | null;
+  reversePriceImpactPct: number | null;
+  canSellBack: boolean;
+  summary: string;
+}
+
+export interface WhaleShockResponse {
+  topHolderAddress: string;
+  topHolderLabel: string | null;
+  topHolderValueUsd: number;
+  topHolderPct: number | null;
+  poolLiquidityUsd: number;
+  whaleToLiquidityMultiple: number;
+  severity: "LOW" | "WARNING" | "CRITICAL";
+  summary: string;
+}
+
 export interface TokenInvestigationResponse {
   address: string;
   investigatedAt: string;
@@ -75,6 +106,8 @@ export interface TokenInvestigationResponse {
       unrealizedPnlPct: number | null;
     }>;
   };
+  exitTest?: RoundTripExitTestResponse | null;
+  whaleShock?: WhaleShockResponse | null;
   skeptic: {
     riskLevel: RiskLevel;
     riskScore: number;

@@ -7,6 +7,7 @@ export * from "./jupiter/client.js";
 export * from "./utils/context.js";
 export * from "./analysts/types.js";
 export * from "./analysts/dataAnalysts.js";
+export * from "./analysts/exitTest.js";
 export * from "./analysts/skeptic.js";
 export * from "./analysts/investigator.js";
 export * from "./analysts/comparator.js";

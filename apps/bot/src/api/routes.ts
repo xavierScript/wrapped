@@ -116,7 +116,7 @@ export function registerApiRoutes(server: FastifyInstance, deps: ApiRouteDeps): 
         const [report, ohlcv] = await Promise.all([
           investigateSolanaToken(
             address,
-            { coingecko, llm },
+            { coingecko, llm, jupiter },
             { deep: request.query.deep === "true" },
           ),
           coingecko.getSolanaTokenOhlcv(address, "hour", 24).catch(() => null),
@@ -231,7 +231,7 @@ export function registerApiRoutes(server: FastifyInstance, deps: ApiRouteDeps): 
 
       const isExpired = Date.now() > intent.expiresAt.getTime();
       const [tokenReport, outputMeta] = await Promise.all([
-        investigateSolanaToken(intent.outputMint, { coingecko, llm }).catch(() => null),
+        investigateSolanaToken(intent.outputMint, { coingecko, llm, jupiter }).catch(() => null),
         coingecko.getSolanaToken(intent.outputMint).catch(() => null),
       ]);
 

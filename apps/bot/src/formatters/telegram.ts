@@ -139,13 +139,42 @@ export function formatInvestigationCard(
         ? ` · Top 10 own <b>${security.top10HolderPct.toFixed(1)}%</b>`
         : ""
     }`,
+  ];
+
+  // Plain-English Reality Check (Round-Trip Exit Test + Whale Shock)
+  const realityLines: string[] = [];
+  if (report.exitTest && report.exitTest.status !== "UNAVAILABLE" && report.exitTest.status !== "NATIVE_SOL") {
+    if (report.exitTest.status === "EXIT_TRAP") {
+      realityLines.push(`🚨 <b>Exit Trap Test:</b> ${escapeHtml(report.exitTest.summary)}`);
+    } else if (
+      report.exitTest.estimatedReturnUsd !== null &&
+      report.exitTest.roundTripLossPct !== null
+    ) {
+      realityLines.push(
+        `🔁 <b>$${report.exitTest.testAmountUsd} Round-Trip:</b> ~$${report.exitTest.estimatedReturnUsd.toFixed(2)} back (${report.exitTest.roundTripLossPct.toFixed(1)}% cost)`,
+      );
+    } else {
+      realityLines.push(`🔁 <b>Round-Trip Test:</b> ${escapeHtml(report.exitTest.summary)}`);
+    }
+  }
+  if (report.whaleShock) {
+    const icon = report.whaleShock.severity === "CRITICAL" ? "🚨" : "🐋";
+    realityLines.push(
+      `${icon} <b>Whale vs. Pool:</b> #1 holder = <b>${report.whaleShock.whaleToLiquidityMultiple}×</b> pool liquidity`,
+    );
+  }
+  if (realityLines.length > 0) {
+    lines.push(...realityLines);
+  }
+
+  lines.push(
     "",
     `💬 <b>Summary</b>`,
     markdownToTelegramHtml(report.plainEnglishSummary),
     "",
     `🧐 <b>Skeptic Check</b>`,
     markdownToTelegramHtml(report.skepticVerdict),
-  ];
+  );
 
   if (skeptic.redFlags.length > 0) {
     lines.push("");

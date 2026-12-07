@@ -1,12 +1,15 @@
 import { COINGECKO_ATTRIBUTION, type CoinGeckoClient } from "../coingecko/client.js";
+import type { JupiterSwapClient } from "../jupiter/client.js";
 import type { LLMProvider } from "../llm/types.js";
 import { runParallelDataAnalysts } from "./dataAnalysts.js";
+import { computeWhaleShock, runRoundTripExitTest } from "./exitTest.js";
 import { evaluateSkepticRisk } from "./skeptic.js";
 import type { TokenInvestigationReport } from "./types.js";
 
 export interface InvestigateTokenOptions {
   deep?: boolean;
   userQuestion?: string;
+  testAmountUsd?: number;
 }
 
 function buildFallbackSummary(
@@ -52,11 +55,31 @@ export async function investigateSolanaToken(
   deps: {
     coingecko: CoinGeckoClient;
     llm: LLMProvider;
+    jupiter?: JupiterSwapClient;
   },
   options: InvestigateTokenOptions = {},
 ): Promise<TokenInvestigationReport> {
-  const bundle = await runParallelDataAnalysts(address, deps.coingecko);
-  const skeptic = evaluateSkepticRisk(bundle);
+  const [bundle, exitTest] = await Promise.all([
+    runParallelDataAnalysts(address, deps.coingecko),
+    deps.jupiter
+      ? runRoundTripExitTest(
+          address,
+          { coingecko: deps.coingecko, jupiter: deps.jupiter },
+          options.testAmountUsd ?? 100,
+        ).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+
+  const whaleShock = computeWhaleShock(
+    bundle.security.topHolders,
+    bundle.liquidity.totalLiquidityUsd,
+  );
+
+  const skeptic = evaluateSkepticRisk({
+    ...bundle,
+    exitTest,
+    whaleShock,
+  });
 
   const reportBase = {
     address,
@@ -64,6 +87,8 @@ export async function investigateSolanaToken(
     market: bundle.market,
     liquidity: bundle.liquidity,
     security: bundle.security,
+    exitTest,
+    whaleShock,
     skeptic,
     deepMode: Boolean(options.deep),
     attribution: {
@@ -100,6 +125,8 @@ export async function investigateSolanaToken(
       launchpadGraduated: bundle.security.launchpadGraduated,
       top3Holders: bundle.security.topHolders.slice(0, 3),
     },
+    exitTest,
+    whaleShock,
     skeptic,
     userQuestion: options.userQuestion ?? null,
   };

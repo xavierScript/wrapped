@@ -27,6 +27,7 @@ import { useConnectedWallet } from "@solana/kit-plugin-wallet/react";
 import { solanaClient } from "@/app/providers";
 import { AppShell } from "@/components/AppShell";
 import { CopyButton } from "@/components/CopyButton";
+import { RealityCheckCard } from "@/components/RealityCheckCard";
 import { RiskBadge, RiskMeterBar } from "@/components/RiskBadge";
 import {
   apiFetch,
@@ -402,6 +403,14 @@ export default function SwapReviewPage() {
                   Pre-swap CoinGecko safety briefing was unavailable for this mint. Verify the
                   destination address carefully before signing.
                 </section>
+              )}
+
+              {safety && (
+                <RealityCheckCard
+                  exitTest={safety.exitTest}
+                  whaleShock={safety.whaleShock}
+                  compact
+                />
               )}
 
               {/* Friendly Dry-Run Simulation Receipt */}

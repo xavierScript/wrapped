@@ -2,23 +2,27 @@ import type {
   LiquidityAnalysis,
   MarketAnalysis,
   RiskLevel,
+  RoundTripExitTestResult,
   SecurityAnalysis,
   SkepticAssessment,
   SkepticFlag,
+  WhaleShockResult,
 } from "./types.js";
 
 /**
  * Deterministic Skeptic Risk Engine.
- * Evaluates verified CoinGecko metrics into explicit red flags, positives, and a 0-100 risk score.
- * Never relies on LLM guesswork for core risk thresholds.
+ * Evaluates verified CoinGecko metrics + live Jupiter Round-Trip Exit Test + Whale Shock
+ * into explicit red flags, positives, and a 0-100 risk score.
  */
 export function evaluateSkepticRisk(input: {
   market: MarketAnalysis;
   liquidity: LiquidityAnalysis;
   security: SecurityAnalysis;
   dataLimitations: string[];
+  exitTest?: RoundTripExitTestResult | null;
+  whaleShock?: WhaleShockResult | null;
 }): SkepticAssessment {
-  const { market, liquidity, security, dataLimitations } = input;
+  const { market, liquidity, security, dataLimitations, exitTest, whaleShock } = input;
   const redFlags: SkepticFlag[] = [];
   const positives: string[] = [];
   let riskScore = 15; // Baseline crypto volatility risk
@@ -185,11 +189,69 @@ export function evaluateSkepticRisk(input: {
     positives.push("Listed and tracked on CoinGecko.");
   }
 
+  // --- Live Jupiter Round-Trip Exit Test ---
+  if (exitTest) {
+    if (exitTest.status === "EXIT_TRAP") {
+      riskScore += exitTest.canSellBack ? 40 : 60;
+      redFlags.push({
+        severity: "critical",
+        category: "liquidity",
+        message: exitTest.summary,
+      });
+    } else if (exitTest.status === "HIGH_SLIPPAGE") {
+      riskScore += 15;
+      redFlags.push({
+        severity: "warning",
+        category: "liquidity",
+        message: exitTest.summary,
+      });
+    } else if (exitTest.status === "NO_BUY_ROUTE") {
+      riskScore += 15;
+      redFlags.push({
+        severity: "warning",
+        category: "liquidity",
+        message: exitTest.summary,
+      });
+    } else if (
+      exitTest.status === "PASS" &&
+      exitTest.roundTripLossPct !== null &&
+      exitTest.roundTripLossPct <= 2.5 &&
+      exitTest.estimatedReturnUsd !== null
+    ) {
+      positives.push(
+        `$${exitTest.testAmountUsd} round-trip exit test passed (~$${exitTest.estimatedReturnUsd.toFixed(2)} back).`,
+      );
+    }
+  }
+
+  // --- Whale-vs-Pool Shock Check ---
+  if (whaleShock) {
+    if (whaleShock.severity === "CRITICAL") {
+      riskScore += 20;
+      redFlags.push({
+        severity: "critical",
+        category: "holders",
+        message: whaleShock.summary,
+      });
+    } else if (whaleShock.severity === "WARNING") {
+      riskScore += 10;
+      redFlags.push({
+        severity: "warning",
+        category: "holders",
+        message: whaleShock.summary,
+      });
+    }
+  }
+
   // Clamp 0..100
   riskScore = Math.max(0, Math.min(100, Math.round(riskScore)));
 
   let riskLevel: RiskLevel;
-  if (riskScore >= 75 || security.isHoneypot === true) {
+  if (
+    riskScore >= 75 ||
+    security.isHoneypot === true ||
+    (exitTest?.status === "EXIT_TRAP" && !exitTest.canSellBack)
+  ) {
     riskLevel = "EXTREME";
   } else if (riskScore >= 50) {
     riskLevel = "HIGH";
