@@ -80,21 +80,18 @@ export default function HomePage() {
             <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#141518] sm:text-[42px] sm:leading-[1.12]">
               Check before you buy. Swap and pay safely on Solana.
             </h1>
-            <div className="mt-4 max-w-xl space-y-2.5 text-[15px] leading-relaxed text-[#575A63]">
-              <p>
-                <strong className="text-[#141518]">In Telegram:</strong> Paste a Solana token
-                address, send a voice note asking about a token, or forward a chart screenshot.
-                Wrapped replies with live CoinGecko market and holder checks, remembers what your
-                group looked at before, alerts you if pool liquidity drops, and builds weekly{" "}
-                <code className="font-mono text-xs text-[#141518]">/wrapped</code> recap cards.
-              </p>
-              <p>
-                <strong className="text-[#141518]">Here on the web:</strong> Explore live Solana
-                pools and full token charts, verify liquidity with a live $100 buy-then-sell exit
-                test, inspect any wallet’s PnL, create multi-currency payment links, or simulate and
-                sign swaps directly with your own wallet.
-              </p>
-            </div>
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#575A63]">
+              To Use <strong>Wrapped in Telegram</strong>, paste a Solana token address, send a voice
+              note asking about a token, or forward a chart screenshot. Wrapped replies with live
+              CoinGecko market and holder checks, remembers what your group looked at before, alerts
+              you if pool liquidity drops, and builds weekly{" "}
+              <code className="font-mono text-xs">/wrapped</code> recap cards — alongside wallet PnL
+              and multi-currency <code className="font-mono text-xs">/pay</code> requests. Use{" "}
+              <strong>Wrapped on the web</strong> to explore live Solana pools and full token
+              charts, verify liquidity with a live $100 buy-then-sell exit test, inspect any
+              wallet’s PnL, create multi-currency payment links, or simulate and sign swaps directly
+              with your own wallet.
+            </p>
 
             {/* Elevated Address Search Bar */}
             <form onSubmit={handleInspect} className="mt-7">
