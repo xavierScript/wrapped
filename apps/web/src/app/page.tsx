@@ -81,16 +81,11 @@ export default function HomePage() {
               Check before you buy. Swap and pay safely on Solana.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#575A63]">
-              To Use <strong>Wrapped in Telegram</strong>, paste a Solana token address, send a voice
-              note asking about a token, or forward a chart screenshot. Wrapped replies with live
-              CoinGecko market and holder checks, remembers what your group looked at before, alerts
-              you if pool liquidity drops, and builds weekly{" "}
-              <code className="font-mono text-xs">/wrapped</code> recap cards — alongside wallet PnL
-              and multi-currency <code className="font-mono text-xs">/pay</code> requests. Use{" "}
-              <strong>Wrapped on the web</strong> to explore live Solana pools and full token
-              charts, verify liquidity with a live $100 buy-then-sell exit test, inspect any
-              wallet’s PnL, create multi-currency payment links, or simulate and sign swaps directly
-              with your own wallet.
+              Use <strong>Wrapped in Telegram</strong> to check tokens by address, voice note, or
+              chart screenshot — with group memory, live liquidity alerts, and weekly{" "}
+              <code className="font-mono text-xs">/wrapped</code> cards. Use{" "}
+              <strong>Wrapped on the web</strong> for full charts, live $100 exit tests, wallet PnL,
+              multi-currency payment links, and safe wallet swaps.
             </p>
 
             {/* Elevated Address Search Bar */}
