@@ -45,17 +45,26 @@ export function AppShell({ children }: { children: ReactNode }) {
       : chainEnv === "solana:testnet"
         ? "Solana Testnet"
         : "Solana Mainnet";
-  const isMainnet = chainEnv === "solana:mainnet";
 
   const navItems = [
     {
-      href: "/",
-      label: "Inspect",
-      active: pathname === "/" || pathname.startsWith("/token") || pathname.startsWith("/swap"),
+      href: "/pay",
+      label: "Pay Links",
+      description: "Multi-currency Solana checkout",
+      active: pathname.startsWith("/pay"),
     },
-    { href: "/pay", label: "Pay", active: pathname.startsWith("/pay") },
-    { href: "/wallet", label: "Wallet", active: pathname.startsWith("/wallet") },
-    { href: "/telegram", label: "Telegram", active: pathname.startsWith("/telegram") },
+    {
+      href: "/wallet",
+      label: "Wallet PnL",
+      description: "Holdings, realized & open gains",
+      active: pathname.startsWith("/wallet"),
+    },
+    {
+      href: "/telegram",
+      label: "Telegram Bot",
+      description: "Add Wrapped to DMs & groups",
+      active: pathname.startsWith("/telegram"),
+    },
   ];
 
   useEffect(() => {
@@ -100,18 +109,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span
-              className="hidden items-center gap-1.5 rounded-full border border-[#E7E5DE] bg-white px-2.5 py-1 text-[11px] font-medium text-[#575A63] lg:inline-flex"
-              title={`Connected to live ${networkLabel} data and execution`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isMainnet ? "bg-[#0F5C4D]" : "bg-[#B45309]"
-                }`}
-              />
-              <span>Live on {isMainnet ? "Mainnet" : networkLabel.replace("Solana ", "")}</span>
-            </span>
-
             <WalletConnectButton />
 
             <button
@@ -139,29 +136,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 transition ${
                     item.active
                       ? "bg-white text-[#141518] shadow-[0_1px_2px_rgba(20,21,24,0.05)] ring-1 ring-[#E7E5DE]"
                       : "text-[#575A63] hover:bg-white/70 hover:text-[#141518]"
                   }`}
                 >
-                  <span>{item.label}</span>
-                  {item.active && <span className="h-1.5 w-1.5 rounded-full bg-[#0F5C4D]" />}
+                  <div>
+                    <p className="text-sm font-medium text-[#141518]">{item.label}</p>
+                    <p className="text-xs text-[#878A94]">{item.description}</p>
+                  </div>
+                  {item.active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F5C4D]" />}
                 </Link>
               ))}
             </nav>
-
-            <div className="mt-3 flex items-center justify-between rounded-xl border border-[#E7E5DE] bg-white px-3.5 py-2 text-xs text-[#575A63]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#141518]">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    isMainnet ? "bg-[#0F5C4D]" : "bg-[#B45309]"
-                  }`}
-                />
-                Live on {networkLabel}
-              </span>
-              <span className="text-[11px] text-[#878A94]">Non-custodial</span>
-            </div>
           </div>
         )}
       </header>
