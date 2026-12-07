@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { Menu, X } from "lucide-react";
 import { WalletConnectButton } from "./WalletConnectButton";
 
 function WrappedBrandMark() {
@@ -35,6 +36,8 @@ function WrappedBrandMark() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const chainEnv = process.env.NEXT_PUBLIC_SOLANA_CHAIN ?? "solana:mainnet";
   const networkLabel =
     chainEnv === "solana:devnet"
@@ -43,14 +46,33 @@ export function AppShell({ children }: { children: ReactNode }) {
         ? "Solana Testnet"
         : "Solana Mainnet";
   const isMainnet = chainEnv === "solana:mainnet";
-  const isInspect =
-    pathname === "/" || pathname.startsWith("/token") || pathname.startsWith("/swap");
-  const isPay = pathname.startsWith("/pay");
-  const isWallet = pathname.startsWith("/wallet");
-  const isTelegram = pathname.startsWith("/telegram");
+
+  const navItems = [
+    {
+      href: "/",
+      label: "Inspect",
+      active: pathname === "/" || pathname.startsWith("/token") || pathname.startsWith("/swap"),
+    },
+    { href: "/pay", label: "Pay", active: pathname.startsWith("/pay") },
+    { href: "/wallet", label: "Wallet", active: pathname.startsWith("/wallet") },
+    { href: "/telegram", label: "Telegram", active: pathname.startsWith("/telegram") },
+  ];
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   const navLinkClass = (active: boolean) =>
-    `rounded-lg px-2.5 py-1.5 text-sm font-medium transition sm:px-3 ${
+    `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
       active
         ? "bg-white text-[#141518] shadow-[0_1px_2px_rgba(20,21,24,0.05)] ring-1 ring-[#E7E5DE]"
         : "text-[#575A63] hover:text-[#141518]"
@@ -58,35 +80,28 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F7F4] text-[#141518]">
-      <header className="sticky top-0 z-40 border-b border-[#E7E5DE] bg-[#F8F7F4]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-4 sm:gap-8">
-            <Link href="/" className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-40 border-b border-[#E7E5DE] bg-[#F8F7F4]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-6 lg:gap-8">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
               <WrappedBrandMark />
               <span className="text-[17px] font-bold tracking-[-0.025em] text-[#141518]">
                 Wrapped
               </span>
             </Link>
 
-            <nav className="flex items-center gap-1 sm:gap-1.5" aria-label="Primary">
-              <Link href="/" className={navLinkClass(isInspect)}>
-                Inspect
-              </Link>
-              <Link href="/pay" className={navLinkClass(isPay)}>
-                Pay
-              </Link>
-              <Link href="/wallet" className={navLinkClass(isWallet)}>
-                Wallet
-              </Link>
-              <Link href="/telegram" className={navLinkClass(isTelegram)}>
-                Telegram
-              </Link>
+            <nav className="hidden items-center gap-1.5 md:flex" aria-label="Primary">
+              {navItems.map((item) => (
+                <Link key={item.href} href={item.href} className={navLinkClass(item.active)}>
+                  {item.label}
+                </Link>
+              ))}
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <span
-              className="hidden items-center gap-1.5 rounded-full border border-[#E7E5DE] bg-white px-2.5 py-1 text-[11px] font-medium text-[#575A63] sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-full border border-[#E7E5DE] bg-white px-2.5 py-1 text-[11px] font-medium text-[#575A63] lg:inline-flex"
               title={`Connected to live ${networkLabel} data and execution`}
             >
               <span
@@ -94,12 +109,61 @@ export function AppShell({ children }: { children: ReactNode }) {
                   isMainnet ? "bg-[#0F5C4D]" : "bg-[#B45309]"
                 }`}
               />
-              <span className="hidden md:inline">Live on </span>
-              <span>{isMainnet ? "Mainnet" : networkLabel.replace("Solana ", "")}</span>
+              <span>Live on {isMainnet ? "Mainnet" : networkLabel.replace("Solana ", "")}</span>
             </span>
+
             <WalletConnectButton />
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7E5DE] bg-white text-[#141518] transition hover:border-[#D6D3C9] hover:bg-[#FAF9F6] md:hidden"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" strokeWidth={1.75} />
+              ) : (
+                <Menu className="h-4 w-4" strokeWidth={1.75} />
+              )}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Hamburger Menu Panel */}
+        {mobileMenuOpen && (
+          <div className="border-t border-[#E7E5DE] bg-[#F8F7F4] px-4 pb-4 pt-3 shadow-[0_12px_28px_rgba(20,21,24,0.08)] md:hidden">
+            <nav className="flex flex-col gap-1" aria-label="Mobile Primary">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                    item.active
+                      ? "bg-white text-[#141518] shadow-[0_1px_2px_rgba(20,21,24,0.05)] ring-1 ring-[#E7E5DE]"
+                      : "text-[#575A63] hover:bg-white/70 hover:text-[#141518]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.active && <span className="h-1.5 w-1.5 rounded-full bg-[#0F5C4D]" />}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-[#E7E5DE] bg-white px-3.5 py-2 text-xs text-[#575A63]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#141518]">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isMainnet ? "bg-[#0F5C4D]" : "bg-[#B45309]"
+                  }`}
+                />
+                Live on {networkLabel}
+              </span>
+              <span className="text-[11px] text-[#878A94]">Non-custodial</span>
+            </div>
+          </div>
+        )}
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
