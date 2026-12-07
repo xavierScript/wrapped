@@ -130,14 +130,14 @@ const CAPABILITIES: CapabilityItem[] = [
   {
     id: "swaps",
     title: "Safe Swaps & Multi-Currency /pay",
-    shortDesc: "Test-swap with $0, sign via Mini App, or pay in EUR/GBP/NGN/USD with any token.",
+    shortDesc: "Simulate swaps for $0, sign directly in your wallet, or pay in EUR/GBP/NGN/USD with any token.",
     icon: ArrowRightLeft,
     userSender: "David · Group Chat",
     userMessage: "/pay 25 EUR vines1…NKPTg Dinner split",
     botTitle: "Wrapped Payment Request · €25.00 (≈ 26.90 USDC)",
     botStatus: { label: "Any Solana Token", tone: "green" },
     botBody:
-      "Recipients settle in USDC while payers use SOL, USDC, JUP, BONK, or WIF. Wrapped checks live CoinGecko exchange rates and pool liquidity, opens right inside Telegram's Mini App, and supports $0 dry-run testing.",
+      "Recipients settle in USDC while payers use SOL, USDC, JUP, BONK, or WIF. Wrapped checks live CoinGecko exchange rates and pool liquidity, opens right inside Telegram or your browser, and supports $0 dry-run simulation.",
     botStats: [
       { label: "Fiat Pricing", value: "8 Currencies" },
       { label: "Test Mode", value: "$0 Dry-Run" },
@@ -189,26 +189,23 @@ export function CapabilityShowcase() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveId(item.id)}
-                  className={`flex w-full items-start gap-3.5 px-5 py-4 text-left transition ${
-                    isSelected
-                      ? "bg-[#EBF5F2]/70 text-[#141518]"
-                      : "bg-white text-[#575A63] hover:bg-[#FAF9F6]"
-                  }`}
+                  className={`flex w-full items-start gap-3.5 px-5 py-4 text-left transition ${isSelected
+                    ? "bg-[#EBF5F2]/70 text-[#141518]"
+                    : "bg-white text-[#575A63] hover:bg-[#FAF9F6]"
+                    }`}
                 >
                   <span
-                    className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-                      isSelected
-                        ? "border-[#0F5C4D]/25 bg-white text-[#0F5C4D]"
-                        : "border-[#E7E5DE] bg-[#F8F7F4] text-[#575A63]"
-                    }`}
+                    className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${isSelected
+                      ? "border-[#0F5C4D]/25 bg-white text-[#0F5C4D]"
+                      : "border-[#E7E5DE] bg-[#F8F7F4] text-[#575A63]"
+                      }`}
                   >
                     <Icon className="h-4 w-4" strokeWidth={1.6} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`text-sm font-semibold ${
-                        isSelected ? "text-[#0F5C4D]" : "text-[#141518]"
-                      }`}
+                      className={`text-sm font-semibold ${isSelected ? "text-[#0F5C4D]" : "text-[#141518]"
+                        }`}
                     >
                       {item.title}
                     </p>

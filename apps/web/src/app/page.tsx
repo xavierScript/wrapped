@@ -80,13 +80,22 @@ export default function HomePage() {
             <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#141518] sm:text-[42px] sm:leading-[1.12]">
               Check before you buy. Swap and pay safely on Solana.
             </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#575A63]">
-              Use <strong>Wrapped in Telegram</strong> for instant group checks, voice notes,
-              screenshots, live liquidity alerts, and weekly{" "}
-              <code className="font-mono text-xs text-[#141518]">/wrapped</code> cards. Open{" "}
-              <strong>Wrapped here on the web</strong> for full charts, live $100 exit tests,
-              multi-currency payment links, and non-custodial wallet signing.
-            </p>
+            <div className="mt-4 max-w-xl space-y-2.5 text-[15px] leading-relaxed text-[#575A63]">
+              <p>
+                <strong className="text-[#141518]">In Telegram:</strong> Check tokens by address,
+                voice note, or chart screenshot, inspect any wallet’s PnL, create multi-currency{" "}
+                <code className="font-mono text-xs text-[#141518]">/pay</code> links, get live
+                liquidity alerts, and generate weekly{" "}
+                <code className="font-mono text-xs text-[#141518]">/wrapped</code> recap cards—all
+                inside your group or DM.
+              </p>
+              <p>
+                <strong className="text-[#141518]">Here on the web:</strong> Browse live Solana
+                pools and interactive price charts, verify liquidity with a live $100 buy-then-sell
+                exit test, simulate swaps for $0, and sign swaps or payments directly with your own
+                wallet.
+              </p>
+            </div>
 
             {/* Elevated Address Search Bar */}
             <form onSubmit={handleInspect} className="mt-7">
