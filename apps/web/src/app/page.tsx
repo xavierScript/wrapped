@@ -329,7 +329,7 @@ export default function HomePage() {
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-[#575A63]">
                 Tap inline buttons to watch liquidity live, compare against SOL, or open a
-                non-custodial checkout link where you can dry-run a swap for $0 before signing.
+                non-custodial checkout link where you can simulate a swap for $0 before signing.
               </p>
             </div>
           </div>

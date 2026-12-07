@@ -340,7 +340,7 @@ export default function TelegramGuidePage() {
               href="/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F5C4D] hover:underline"
             >
-              <span>Inspect a token on web</span>
+              <span>Check a token on the web</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
             </Link>
           </div>

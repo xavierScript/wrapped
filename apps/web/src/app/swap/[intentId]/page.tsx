@@ -409,6 +409,7 @@ export default function SwapReviewPage() {
                 <RealityCheckCard
                   exitTest={safety.exitTest}
                   whaleShock={safety.whaleShock}
+                  riskLevel={safety.skeptic.riskLevel}
                   compact
                 />
               )}

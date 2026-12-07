@@ -349,7 +349,11 @@ export default function TokenDetailPage() {
                 </section>
 
                 {/* 1.5. Plain-English Reality Check ($100 Round-Trip + Whale Shock) */}
-                <RealityCheckCard exitTest={report.exitTest} whaleShock={report.whaleShock} />
+                <RealityCheckCard
+                  exitTest={report.exitTest}
+                  whaleShock={report.whaleShock}
+                  riskLevel={report.skeptic.riskLevel}
+                />
 
                 {/* 2. Interactive 24h OHLCV Area Chart */}
                 {report.ohlcv24h && report.ohlcv24h.length > 1 && (

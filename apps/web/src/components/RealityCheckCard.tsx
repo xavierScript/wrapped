@@ -8,12 +8,14 @@ import {
 interface RealityCheckCardProps {
   exitTest?: RoundTripExitTestResponse | null;
   whaleShock?: WhaleShockResponse | null;
+  riskLevel?: "LOW" | "MODERATE" | "HIGH" | "EXTREME";
   compact?: boolean;
 }
 
 export function RealityCheckCard({
   exitTest,
   whaleShock,
+  riskLevel,
   compact = false,
 }: RealityCheckCardProps) {
   const showExit =
@@ -117,10 +119,11 @@ export function RealityCheckCard({
         {whaleShock && (
           <div
             className={`rounded-xl border p-4 ${
-              whaleShock.severity === "CRITICAL"
+              whaleShock.severity === "CRITICAL" && riskLevel !== "LOW"
                 ? "border-[#FECACA] bg-[#FEE2E2]/55"
-                : whaleShock.severity === "WARNING"
-                  ? "border-[#FDE68A] bg-[#FEF9C3]/45"
+                : whaleShock.severity === "WARNING" ||
+                    (whaleShock.severity === "CRITICAL" && riskLevel === "LOW")
+                  ? "border-[#FDE68A] bg-[#FEF9C3]/40"
                   : "border-[#E7E5DE] bg-[#F8F7F4]"
             }`}
           >
@@ -131,9 +134,10 @@ export function RealityCheckCard({
               </span>
               <span
                 className={`font-mono text-xs font-bold tabular-nums ${
-                  whaleShock.severity === "CRITICAL"
+                  whaleShock.severity === "CRITICAL" && riskLevel !== "LOW"
                     ? "text-[#991B1B]"
-                    : whaleShock.severity === "WARNING"
+                    : whaleShock.severity === "WARNING" ||
+                        (whaleShock.severity === "CRITICAL" && riskLevel === "LOW")
                       ? "text-[#92400E]"
                       : "text-[#166534]"
                 }`}
@@ -154,7 +158,12 @@ export function RealityCheckCard({
               </div>
             </div>
 
-            <p className="mt-2.5 text-xs leading-relaxed text-[#575A63]">{whaleShock.summary}</p>
+            <p className="mt-2.5 text-xs leading-relaxed text-[#575A63]">
+              {whaleShock.summary}
+              {whaleShock.severity === "CRITICAL" && riskLevel === "LOW"
+                ? " For established CoinGecko-listed tokens, large unlabeled addresses are often DAO treasuries, vesting vaults, or exchange cold storage."
+                : ""}
+            </p>
           </div>
         )}
       </div>

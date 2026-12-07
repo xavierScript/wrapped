@@ -489,7 +489,9 @@ export default function PayCheckoutPage() {
                       >
                         <FlaskConical className="h-3.5 w-3.5 text-[#0F5C4D]" strokeWidth={1.6} />
                         <span>
-                          {simulating ? "Testing payment route…" : "Test Payment (No Funds Needed)"}
+                          {simulating
+                            ? "Simulating payment route…"
+                            : "Simulate Payment ($0 Needed)"}
                         </span>
                       </button>
                     )}
@@ -501,7 +503,7 @@ export default function PayCheckoutPage() {
                 <div className="rounded-xl border border-[#BBF7D0] bg-[#ECFDF3]/50 p-4 text-xs">
                   <div className="flex items-center gap-2 font-semibold text-[#166534]">
                     <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
-                    <span>Payment Route &amp; Dry-Run Verified ($0 spent)</span>
+                    <span>Payment Route Simulated ($0 spent)</span>
                   </div>
                   {simResult.logs.length > 0 && (
                     <details className="mt-2 rounded-lg border border-[#E7E5DE] bg-white">

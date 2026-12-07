@@ -284,7 +284,7 @@ export default function WalletPnlPage() {
                           </div>
                           {h.address && h.network.toLowerCase().includes("solana") && (
                             <span className="inline-flex items-center gap-0.5 text-xs font-medium text-[#0F5C4D]">
-                              <span className="hidden sm:inline">Inspect</span>
+                              <span className="hidden sm:inline">Report</span>
                               <ChevronRight className="h-4 w-4" strokeWidth={1.6} />
                             </span>
                           )}
