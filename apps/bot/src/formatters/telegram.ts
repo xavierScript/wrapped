@@ -2,11 +2,13 @@ import { InlineKeyboard } from "grammy";
 import {
   COINGECKO_ATTRIBUTION,
   formatCompactPrice,
+  type GroupWrappedDigest,
   type RiskLevel,
   type SnapshotDiff,
   type TokenComparisonReport,
   type TokenInvestigationReport,
   type WalletReport,
+  type WalletWrappedDigest,
 } from "@wrapped/core";
 
 export function escapeHtml(input: string): string {
@@ -279,17 +281,72 @@ export function formatWalletCard(report: WalletReport): string {
   return lines.join("\n");
 }
 
+export function formatGroupWrappedCard(digest: GroupWrappedDigest): string {
+  const lines: string[] = [
+    `🎁 <b>Your Group’s Week — Wrapped</b> (Last ${digest.windowDays}d)`,
+    "",
+    escapeHtml(digest.headline),
+    "",
+    `• Tokens checked: <b>${digest.uniqueTokens}</b> (${digest.totalChecks} checks)`,
+    `• High-risk flagged: <b>${digest.highRiskFlaggedCount}</b>`,
+    `• Rugs dodged (30%+ drop after warning): <b>${digest.rugsDodgedCount}</b>`,
+  ];
+
+  if (digest.bestCall && digest.bestCall.priceChangePct !== null) {
+    lines.push(
+      `• 🏆 Top group spot: <b>${escapeHtml(digest.bestCall.symbol)}</b> (+${digest.bestCall.priceChangePct.toFixed(1)}%)`,
+    );
+  }
+
+  if (digest.rugsDodged.length > 0) {
+    lines.push(
+      `• 🚨 Dodged: ${digest.rugsDodged
+        .slice(0, 3)
+        .map((r) => `<b>${escapeHtml(r.symbol)}</b> (${r.priceChangePct?.toFixed(0) ?? "?"}%)`)
+        .join(", ")}`,
+    );
+  }
+
+  lines.push("", attributionFooter());
+  return lines.join("\n");
+}
+
+export function formatWalletWrappedCard(digest: WalletWrappedDigest): string {
+  const { wallet } = digest;
+  const short = `${digest.address.slice(0, 6)}…${digest.address.slice(-6)}`;
+  const lines: string[] = [
+    `🎁 <b>Solana Wallet — Wrapped</b> (<code>${escapeHtml(short)}</code>)`,
+    "",
+    escapeHtml(digest.headline),
+    "",
+    `• Est. Balance: <b>${formatUsd(wallet.totalBalanceUsd)}</b>`,
+    `• Realized PnL: <b>${formatUsd(wallet.realizedPnlUsd)}</b> · Unrealized: <b>${formatUsd(wallet.unrealizedPnlUsd)}</b>`,
+  ];
+
+  if (wallet.winRatePct !== null) {
+    lines.push(`• Win Rate: <b>${wallet.winRatePct.toFixed(1)}%</b>`);
+  }
+  if (digest.recentTradeCount !== null) {
+    lines.push(`• Recent tracked trades: <b>${digest.recentTradeCount}</b>`);
+  }
+
+  lines.push("", attributionFooter());
+  return lines.join("\n");
+}
+
 export function buildTokenKeyboard(address: string, webAppUrl: string): InlineKeyboard {
   const kb = new InlineKeyboard()
     .text("🔍 Deep Dive", `deep:${address}`)
     .text("⚖️ vs SOL", `cmp:${address}`)
     .row()
     .text("👁 Watch", `watch:${address}`)
-    .text("💱 Quote 0.1 SOL", `quote:${address}`);
+    .text("💱 Quote 0.1 SOL", `quote:${address}`)
+    .row()
+    .text("🖼 Share Card", `card:${address}`);
 
   // Telegram rejects http://localhost URLs on inline keyboard buttons; attach URL button only on HTTPS
   if (webAppUrl.startsWith("https://")) {
-    kb.row().url("🌐 Open Companion Card", `${webAppUrl.replace(/\/$/, "")}/token/${address}`);
+    kb.url("🌐 Open Dossier", `${webAppUrl.replace(/\/$/, "")}/token/${address}`);
   }
 
   return kb;

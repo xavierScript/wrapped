@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, ClipboardPaste, ExternalLink, Search, Wallet } from "lucide-react";
+import {
+  ChevronRight,
+  ClipboardPaste,
+  ExternalLink,
+  Image as ImageIcon,
+  Search,
+  Wallet,
+} from "lucide-react";
 import { useConnectedWallet } from "@solana/kit-plugin-wallet/react";
 import { solanaClient } from "@/app/providers";
 import { AppShell } from "@/components/AppShell";
@@ -172,6 +179,15 @@ export default function WalletPnlPage() {
                 >
                   <span>Solscan</span>
                   <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                </a>
+                <a
+                  href={`/api/card/wallet/${encodeURIComponent(report.address)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#0F5C4D]/25 bg-[#EBF5F2] px-2 py-1 text-xs font-medium text-[#0F5C4D] transition hover:bg-[#0F5C4D] hover:text-white"
+                >
+                  <ImageIcon className="h-3 w-3" strokeWidth={1.6} />
+                  <span>Wrapped Card (PNG)</span>
                 </a>
               </div>
               <span className="text-[11px] text-[#878A94]">Data powered by CoinGecko</span>

@@ -1,9 +1,11 @@
-import { Bot, InlineKeyboard } from "grammy";
+import { Bot, InlineKeyboard, InputFile } from "grammy";
 import {
   COINGECKO_ATTRIBUTION,
   WELL_KNOWN_SOLANA_MINTS,
   analyzeSolanaWallet,
   answerCryptoQuestion,
+  buildGroupWrappedDigest,
+  buildWalletWrappedDigest,
   compareSolanaTokens,
   detectMessageContext,
   extractTokenFromScreenshot,
@@ -28,8 +30,10 @@ import {
   buildTokenKeyboard,
   escapeHtml,
   formatComparisonCard,
+  formatGroupWrappedCard,
   formatInvestigationCard,
   formatWalletCard,
+  formatWalletWrappedCard,
   markdownToTelegramHtml,
 } from "../formatters/telegram.js";
 
@@ -77,6 +81,21 @@ async function downloadTelegramFileBuffer(
     throw new Error("Downloaded media exceeds 5 MB limit.");
   }
   return { buffer: Buffer.from(arrayBuf), filePath: file.file_path };
+}
+
+async function fetchCardPng(url: string): Promise<Buffer | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12_000);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!contentType.includes("image/")) return null;
+    return Buffer.from(await res.arrayBuffer());
+  } catch {
+    return null;
+  }
 }
 
 export function createWrappedBot(deps: BotDeps): Bot {
@@ -132,6 +151,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
         "• Paste any <b>Solana token address</b> for an instant Pre-Swap Risk &amp; Liquidity Check",
         "• Send a <b>voice note</b> or <b>token screenshot</b> — Wrapped verifies live CoinGecko data",
         "• <code>/check &lt;token&gt;</code> · <code>/compare &lt;A&gt; &lt;B&gt;</code> · <code>/wallet &lt;addr&gt;</code>",
+        "• <code>/wrapped [wallet]</code> — Backtested weekly Group or Wallet Wrapped card",
         "• <code>/watch &lt;token&gt;</code> — Live CoinGecko WebSocket liquidity &amp; price alerts",
         "• <code>/memory</code> &amp; <code>/forget</code> — Group-scoped research memory &amp; privacy controls",
         "",
@@ -149,6 +169,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
         "<code>/check &lt;symbol or CA&gt;</code> — Pre-swap safety, liquidity &amp; holder check",
         "<code>/compare &lt;A&gt; &lt;B&gt;</code> — Compare two Solana tokens",
         "<code>/wallet &lt;address&gt;</code> — Check Solana wallet holdings &amp; PnL",
+        "<code>/wrapped [wallet]</code> — Visual weekly Group or Wallet Wrapped card",
         "<code>/watch &lt;symbol or CA&gt;</code> — Monitor live liquidity drops &amp; price swings",
         "<code>/watchlist</code> — View active watched tokens in this chat",
         "<code>/unwatch &lt;symbol or CA&gt;</code> — Stop alerts for a token",
@@ -304,6 +325,74 @@ export function createWrappedBot(deps: BotDeps): Bot {
     }
   });
 
+  // --- /wrapped Command (Backtested Group Digest or Wallet Wrapped PNG Card) ---
+  bot.command("wrapped", async (ctx) => {
+    const arg = ctx.match?.trim();
+    const baseUrl = env.WEB_APP_URL.replace(/\/$/, "");
+
+    if (arg && isLikelySolanaAddress(arg)) {
+      const waitMsg = await ctx.reply("🎁 Generating your Solana Wallet Wrapped card…");
+      try {
+        const [digest, png] = await Promise.all([
+          buildWalletWrappedDigest(arg, coingecko),
+          fetchCardPng(`${baseUrl}/api/card/wallet/${encodeURIComponent(arg)}`),
+        ]);
+        const caption = formatWalletWrappedCard(digest);
+
+        if (png) {
+          await ctx.api.deleteMessage(ctx.chat.id, waitMsg.message_id).catch(() => undefined);
+          await ctx.replyWithPhoto(new InputFile(png, `wrapped-wallet-${arg.slice(0, 6)}.png`), {
+            caption,
+            parse_mode: "HTML",
+          });
+        } else {
+          await ctx.api.editMessageText(ctx.chat.id, waitMsg.message_id, caption, {
+            parse_mode: "HTML",
+            link_preview_options: { is_disabled: true },
+          });
+        }
+      } catch (err) {
+        await ctx.api.editMessageText(
+          ctx.chat.id,
+          waitMsg.message_id,
+          `⚠️ Could not generate Wallet Wrapped: ${escapeHtml(err instanceof Error ? err.message : "Unknown error")}`,
+          { parse_mode: "HTML" },
+        );
+      }
+      return;
+    }
+
+    const chatId = String(ctx.chat.id);
+    const waitMsg = await ctx.reply("🎁 Backtesting your chat’s weekly Solana checks…");
+    try {
+      const [digest, png] = await Promise.all([
+        buildGroupWrappedDigest(chatId, coingecko, 7),
+        fetchCardPng(`${baseUrl}/api/card/group/${encodeURIComponent(chatId)}`),
+      ]);
+      const caption = formatGroupWrappedCard(digest);
+
+      if (png) {
+        await ctx.api.deleteMessage(ctx.chat.id, waitMsg.message_id).catch(() => undefined);
+        await ctx.replyWithPhoto(new InputFile(png, "wrapped-group-week.png"), {
+          caption,
+          parse_mode: "HTML",
+        });
+      } else {
+        await ctx.api.editMessageText(ctx.chat.id, waitMsg.message_id, caption, {
+          parse_mode: "HTML",
+          link_preview_options: { is_disabled: true },
+        });
+      }
+    } catch (err) {
+      await ctx.api.editMessageText(
+        ctx.chat.id,
+        waitMsg.message_id,
+        `⚠️ Could not generate Group Wrapped: ${escapeHtml(err instanceof Error ? err.message : "Unknown error")}`,
+        { parse_mode: "HTML" },
+      );
+    }
+  });
+
   // --- Watchlist Commands (CoinGecko WebSocket G1) ---
   bot.command("watch", async (ctx) => {
     const query = ctx.match?.trim();
@@ -448,6 +537,24 @@ export function createWrappedBot(deps: BotDeps): Bot {
   });
 
   // --- Inline Keyboard Callbacks ---
+  bot.callbackQuery(/^card:([1-9A-HJ-NP-Za-km-z]{32,44})$/, async (ctx) => {
+    const address = ctx.match[1]!;
+    await ctx.answerCallbackQuery({ text: "Rendering shareable PNG card…" });
+    const cardUrl = `${env.WEB_APP_URL.replace(/\/$/, "")}/api/card/token/${encodeURIComponent(address)}`;
+    const png = await fetchCardPng(cardUrl);
+    if (png) {
+      await ctx.replyWithPhoto(new InputFile(png, `wrapped-${address.slice(0, 6)}.png`), {
+        caption: `🖼 <b>Shareable Wrapped Safety Card</b>\n<code>${escapeHtml(address)}</code>\n\n${attributionFooter()}`,
+        parse_mode: "HTML",
+      });
+    } else {
+      await ctx.reply(
+        `🖼 Open your shareable card in browser: <code>${escapeHtml(cardUrl)}</code>`,
+        { parse_mode: "HTML" },
+      );
+    }
+  });
+
   bot.callbackQuery(/^deep:([1-9A-HJ-NP-Za-km-z]{32,44})$/, async (ctx) => {
     const address = ctx.match[1]!;
     await ctx.answerCallbackQuery({ text: "Running Deep Dive investigation…" });

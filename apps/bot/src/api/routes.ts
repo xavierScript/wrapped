@@ -4,6 +4,8 @@ import {
   COINGECKO_ATTRIBUTION,
   WELL_KNOWN_SOLANA_MINTS,
   analyzeSolanaWallet,
+  buildGroupWrappedDigest,
+  buildWalletWrappedDigest,
   compareSolanaTokens,
   investigateSolanaToken,
   isLikelySolanaAddress,
@@ -147,6 +149,43 @@ export function registerApiRoutes(server: FastifyInstance, deps: ApiRouteDeps): 
       });
     }
   });
+
+  // --- Backtested Group Weekly Wrapped Digest ---
+  server.get<{ Params: { chatId: string }; Querystring: { days?: string } }>(
+    "/api/digest/group/:chatId",
+    async (request, reply) => {
+      const chatId = request.params.chatId?.trim();
+      if (!chatId) {
+        return reply.status(400).send({ error: "chatId is required" });
+      }
+      const days = Math.max(1, Math.min(30, Number(request.query.days ?? "7") || 7));
+      try {
+        return await buildGroupWrappedDigest(chatId, coingecko, days);
+      } catch (err) {
+        return reply.status(502).send({
+          error: err instanceof Error ? err.message : "Failed to build group digest",
+        });
+      }
+    },
+  );
+
+  // --- Wallet Wrapped Digest ---
+  server.get<{ Params: { address: string } }>(
+    "/api/digest/wallet/:address",
+    async (request, reply) => {
+      const { address } = request.params;
+      if (!isLikelySolanaAddress(address)) {
+        return reply.status(400).send({ error: "Invalid Solana wallet address" });
+      }
+      try {
+        return await buildWalletWrappedDigest(address, coingecko);
+      } catch (err) {
+        return reply.status(502).send({
+          error: err instanceof Error ? err.message : "Failed to build wallet digest",
+        });
+      }
+    },
+  );
 
   // --- Token Comparison Proxy ---
   server.post<{ Body: { tokenA?: string; tokenB?: string } }>(

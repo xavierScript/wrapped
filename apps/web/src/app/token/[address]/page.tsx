@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  Image as ImageIcon,
   ShieldAlert,
   ShieldCheck,
   Users,
@@ -207,6 +208,15 @@ export default function TokenDetailPage() {
                       >
                         <span>Solscan</span>
                         <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                      </a>
+                      <a
+                        href={`/api/card/token/${encodeURIComponent(report.address)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#0F5C4D]/25 bg-[#EBF5F2] px-2 py-1 text-xs font-medium text-[#0F5C4D] transition hover:bg-[#0F5C4D] hover:text-white"
+                      >
+                        <ImageIcon className="h-3 w-3" strokeWidth={1.6} />
+                        <span>Share Card (PNG)</span>
                       </a>
                     </div>
                   </div>
