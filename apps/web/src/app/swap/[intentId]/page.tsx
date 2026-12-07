@@ -148,7 +148,7 @@ export default function SwapReviewPage() {
       });
       setSimResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Test swap simulation failed");
+      setError(err instanceof Error ? err.message : "Swap simulation failed");
     } finally {
       setSimLoading(false);
     }
@@ -314,7 +314,7 @@ export default function SwapReviewPage() {
                           href={`/token/${safety.address}`}
                           className="inline-flex items-center gap-1 text-xs font-medium text-[#0F5C4D] hover:underline"
                         >
-                          <span>View full token dossier</span>
+                          <span>View full safety report</span>
                           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
                         </Link>
                       </div>
@@ -423,7 +423,7 @@ export default function SwapReviewPage() {
                     />
                     <div className="flex-1">
                       <h3 className="text-sm font-semibold text-[#166534]">
-                        Test Swap Route Verified
+                        Simulated Swap Route Verified
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-[#141518]">
                         {simResult.rpcSimulation
@@ -633,7 +633,7 @@ export default function SwapReviewPage() {
                   >
                     <FlaskConical className="h-3.5 w-3.5 text-[#0F5C4D]" strokeWidth={1.6} />
                     <span>
-                      {simLoading ? "Running dry-run test…" : "Test Swap (No Funds Needed)"}
+                      {simLoading ? "Simulating…" : "Simulate Swap ($0 Needed)"}
                     </span>
                   </button>
                 </div>

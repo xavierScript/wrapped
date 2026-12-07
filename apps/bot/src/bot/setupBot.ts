@@ -145,23 +145,81 @@ export function createWrappedBot(deps: BotDeps): Bot {
   }
 
   bot.command("start", async (ctx) => {
+    const payload = ctx.match?.trim();
+
+    // Web-to-Telegram deep-link: https://t.me/<bot>?start=watch_<mint>
+    if (payload?.startsWith("watch_")) {
+      const mint = payload.slice("watch_".length).trim();
+      if (isLikelySolanaAddress(mint)) {
+        try {
+          const item = await addWatchItem(String(ctx.chat.id), mint);
+          const reportUrl = `${env.WEB_APP_URL.replace(/\/$/, "")}/token/${encodeURIComponent(item.address)}`;
+          const kb = new InlineKeyboard();
+          if (ctx.chat.type === "private" && reportUrl.startsWith("https://")) {
+            kb.webApp("📱 Open Safety Report", reportUrl);
+          } else {
+            kb.url("🔎 Open Safety Report", reportUrl);
+          }
+          await ctx.reply(
+            [
+              `🔔 <b>Now watching $${escapeHtml(item.symbol)} live!</b>`,
+              "",
+              "Wrapped is streaming this token via CoinGecko WebSocket and will alert you right here if pool liquidity drops ≥15% or price swings ±10%.",
+              "",
+              `Manage anytime with <code>/watchlist</code> or <code>/unwatch ${escapeHtml(item.symbol)}</code>.`,
+              "",
+              attributionFooter(),
+            ].join("\n"),
+            {
+              parse_mode: "HTML",
+              reply_markup: kb,
+              link_preview_options: { is_disabled: true },
+            },
+          );
+          return;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "Could not start live watch";
+          await ctx.reply(`⚠️ Couldn't watch that token: ${escapeHtml(msg)}`, {
+            parse_mode: "HTML",
+          });
+          return;
+        }
+      }
+    }
+
+    const webUrl = env.WEB_APP_URL.replace(/\/$/, "");
+    const startKb = new InlineKeyboard();
+    if (ctx.chat.type === "private" && webUrl.startsWith("https://")) {
+      startKb.webApp("📱 Open Wrapped Web App", webUrl);
+    } else if (webUrl.startsWith("https://") || webUrl.startsWith("http://")) {
+      startKb.url("🌐 Open Wrapped Web App", webUrl);
+    }
+
     await ctx.reply(
       [
         "👋 <b>Welcome to Wrapped</b>",
         "",
-        "Your conversational crypto intelligence companion for Solana communities.",
+        "Check before you buy. Swap and pay safely on Solana — inside Telegram and on the web.",
         "",
-        "<b>What you can do right here:</b>",
-        "• Paste any <b>Solana token address</b> for an instant Pre-Swap Risk &amp; Liquidity Check",
-        "• Send a <b>voice note</b> or <b>token screenshot</b> — Wrapped verifies live CoinGecko data",
-        "• <code>/check &lt;token&gt;</code> · <code>/compare &lt;A&gt; &lt;B&gt;</code> · <code>/wallet &lt;addr&gt;</code>",
-        "• <code>/wrapped [wallet]</code> — Backtested weekly Group or Wallet Wrapped card",
-        "• <code>/watch &lt;token&gt;</code> — Live CoinGecko WebSocket liquidity &amp; price alerts",
-        "• <code>/memory</code> &amp; <code>/forget</code> — Group-scoped research memory &amp; privacy controls",
+        "<b>1. Check before you buy</b>",
+        "• Paste any <b>Solana address</b>, send a <b>voice note</b>, or forward a <b>chart screenshot</b>",
+        "• Get live CoinGecko risk checks, a live <b>$100 exit test</b>, and live liquidity alerts (<code>/check</code>, <code>/compare</code>, <code>/watch</code>)",
+        "",
+        "<b>2. Pay &amp; swap safely</b>",
+        "• <code>/pay 25 EUR &lt;wallet&gt; Dinner</code> — Price in local currency, settle in USDC from any token",
+        "• Open any token's web report to simulate a swap for $0 or sign directly in Phantom/Solflare",
+        "",
+        "<b>3. Track &amp; wrap your history</b>",
+        "• <code>/wallet &lt;addr&gt;</code> — Live balances &amp; realized/unrealized PnL",
+        "• <code>/wrapped</code> — Backtested weekly PNG card for your group or wallet (<code>/memory</code>, <code>/forget</code>)",
         "",
         attributionFooter(),
       ].join("\n"),
-      { parse_mode: "HTML", link_preview_options: { is_disabled: true } },
+      {
+        parse_mode: "HTML",
+        reply_markup: startKb,
+        link_preview_options: { is_disabled: true },
+      },
     );
   });
 

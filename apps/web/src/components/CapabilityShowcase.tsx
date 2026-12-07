@@ -47,7 +47,7 @@ const CAPABILITIES: CapabilityItem[] = [
       { label: "Top 10 Share", value: "58.2%" },
     ],
     botNote: "Live forward + reverse Jupiter quotes catch exit traps and hidden sell taxes automatically.",
-    ctaLabel: "Try a live token dossier",
+    ctaLabel: "Try a live safety report",
     ctaHref: "/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
   },
   {
@@ -123,7 +123,7 @@ const CAPABILITIES: CapabilityItem[] = [
       { label: "Realized", value: "Tracked" },
       { label: "Unrealized", value: "Tracked" },
     ],
-    botNote: "Click any Solana holding in the web app to open its full safety dossier.",
+    botNote: "Click any Solana holding in the web app to open its full safety report.",
     ctaLabel: "Check a Solana wallet now",
     ctaHref: "/wallet",
   },
@@ -163,11 +163,11 @@ export function CapabilityShowcase() {
     <section className="space-y-6">
       <div className="max-w-2xl">
         <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#141518]">
-          Everything Wrapped does inside your chats
+          How Telegram &amp; Web work together
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-[#575A63]">
-          Pick a capability to see how it works in an everyday Telegram conversation — without
-          leaving your group or opening five browser tabs.
+          Start any check, alert, or payment request in Telegram — then open the interactive report
+          or non-custodial checkout on the web whenever you want to look deeper or sign.
         </p>
       </div>
 

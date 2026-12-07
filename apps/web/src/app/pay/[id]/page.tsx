@@ -10,6 +10,7 @@ import {
   ChevronDown,
   FlaskConical,
   Lock,
+  Send,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
@@ -110,6 +111,13 @@ export default function PayCheckoutPage() {
   const [receipt, setReceipt] = useState<{ signature?: string; solscanUrl?: string | null } | null>(
     null,
   );
+  const [shareUrl, setShareUrl] = useState("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setShareUrl(window.location.href);
+    }
+  }, [paymentId]);
 
   const fetchQuote = useCallback(
     async (id: string, mint: string, simulate = false) => {
@@ -330,6 +338,21 @@ export default function PayCheckoutPage() {
                   <dd className="font-semibold text-[#0F5C4D]">{data.payment.status}</dd>
                 </div>
               </dl>
+
+              {shareUrl && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-[#F1EFEA] pt-4">
+                  <CopyButton value={shareUrl} label="Copy Payment Link" />
+                  <a
+                    href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`Pay ${fmtFiat(data.payment.fiatAmount, data.payment.fiatCurrency)} (~${data.payment.usdcAmount.toFixed(2)} USDC)${data.payment.memo ? ` for ${data.payment.memo}` : ""} with any Solana token via Wrapped`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#0F5C4D]/25 bg-[#EBF5F2] px-3 py-1.5 text-xs font-semibold text-[#0F5C4D] transition hover:bg-[#0F5C4D] hover:text-white"
+                  >
+                    <Send className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    <span>Send in Telegram</span>
+                  </a>
+                </div>
+              )}
 
               {quote?.solanaPayUri && (
                 <div className="rounded-xl border border-[#E7E5DE] bg-[#F8F7F4] p-3.5 text-xs">

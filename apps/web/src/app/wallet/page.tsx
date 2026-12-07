@@ -157,7 +157,7 @@ export default function WalletPnlPage() {
             </h2>
             <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#575A63]">
               See a clear breakdown of token balances, realized PnL, unrealized PnL, and click any
-              token holding to run a full safety dossier.
+              token holding to run a full safety report.
             </p>
           </section>
         )}
@@ -243,7 +243,7 @@ export default function WalletPnlPage() {
                 <div>
                   <h2 className="text-sm font-semibold text-[#141518]">Top Token Holdings</h2>
                   <p className="text-xs text-[#878A94]">
-                    Click any Solana token to open its safety &amp; liquidity dossier
+                    Click any Solana token to open its safety &amp; liquidity report
                   </p>
                 </div>
               </div>

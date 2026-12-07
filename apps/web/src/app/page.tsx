@@ -78,13 +78,14 @@ export default function HomePage() {
               <span>CoinGecko Pro + Jupiter V2</span>
             </div>
             <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#141518] sm:text-[42px] sm:leading-[1.12]">
-              Ask, check, and act on Solana, without leaving your chat.
+              Check before you buy. Swap and pay safely on Solana.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#575A63]">
-              Paste a token address, send a voice note, or share a chart screenshot in Telegram or
-              here on the web. Wrapped checks live market and onchain data, remembers what your
-              group looked at before, watches for liquidity drops, and lets you swap safely with
-              your own wallet.
+              Use <strong>Wrapped in Telegram</strong> for instant group checks, voice notes,
+              screenshots, live liquidity alerts, and weekly{" "}
+              <code className="font-mono text-xs text-[#141518]">/wrapped</code> cards. Open{" "}
+              <strong>Wrapped here on the web</strong> for full charts, live $100 exit tests,
+              multi-currency payment links, and non-custodial wallet signing.
             </p>
 
             {/* Elevated Address Search Bar */}
@@ -117,7 +118,7 @@ export default function HomePage() {
                   type="submit"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F5C4D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0B463B]"
                 >
-                  <span>Inspect Token</span>
+                  <span>Check Token</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </button>
               </div>
@@ -198,21 +199,21 @@ export default function HomePage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141518]">
                       <ShieldCheck className="h-3.5 w-3.5 text-[#0F5C4D]" strokeWidth={1.75} />
-                      Wrapped · Pre-Swap Check
+                      Wrapped · Safety Check
                     </span>
                     <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-2 py-0.5 text-[10px] font-semibold text-[#166534] tabular-nums">
-                      Low Risk · 16/100
+                      Low Risk · 15/100
                     </span>
                   </div>
 
                   <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-lg bg-[#F8F7F4] p-2 text-[11px]">
                     <div>
-                      <p className="text-[#878A94]">Liquidity</p>
-                      <p className="font-mono font-semibold text-[#141518] tabular-nums">$15.2M</p>
+                      <p className="text-[#878A94]">$100 Exit Test</p>
+                      <p className="font-mono font-semibold text-[#166534] tabular-nums">~$99.92</p>
                     </div>
                     <div>
-                      <p className="text-[#878A94]">Top 10</p>
-                      <p className="font-mono font-semibold text-[#141518] tabular-nums">18.4%</p>
+                      <p className="text-[#878A94]">Liquidity</p>
+                      <p className="font-mono font-semibold text-[#141518] tabular-nums">$3.2M</p>
                     </div>
                     <div>
                       <p className="text-[#878A94]">Authorities</p>
@@ -221,8 +222,8 @@ export default function HomePage() {
                   </div>
 
                   <p className="mt-2.5 text-xs leading-relaxed text-[#575A63]">
-                    Deep Solana pool liquidity and revoked mint/freeze authorities. Broadly
-                    distributed across holders.
+                    Passed live $100 buy-then-sell round-trip via Jupiter V2 (0.08% cost). Deep
+                    Solana liquidity and revoked mint/freeze authorities.
                   </p>
 
                   <div className="mt-3 flex items-center justify-between border-t border-[#E7E5DE] pt-2.5">
@@ -231,7 +232,7 @@ export default function HomePage() {
                       href="/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
                       className="inline-flex items-center gap-1 rounded-lg bg-[#0F5C4D] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#0B463B]"
                     >
-                      <span>Open Dossier</span>
+                      <span>Open Safety Report</span>
                       <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
                     </Link>
                   </div>

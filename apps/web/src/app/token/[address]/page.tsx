@@ -7,10 +7,12 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Bell,
   CheckCircle2,
   Clock,
   ExternalLink,
   Image as ImageIcon,
+  Send,
   ShieldAlert,
   ShieldCheck,
   Users,
@@ -20,6 +22,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { OhlcvChart } from "@/components/OhlcvChart";
 import { RealityCheckCard } from "@/components/RealityCheckCard";
 import { RiskBadge, RiskMeterBar } from "@/components/RiskBadge";
+import { useBotHealth } from "@/hooks/useBotHealth";
 import {
   apiFetch,
   formatPrice,
@@ -77,6 +80,14 @@ export default function TokenDetailPage() {
   const params = useParams<{ address: string }>();
   const router = useRouter();
   const address = params?.address;
+  const { botUsername } = useBotHealth();
+  const [pageUrl, setPageUrl] = useState("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setPageUrl(window.location.href);
+    }
+  }, [address]);
 
   const [report, setReport] = useState<TokenInvestigationResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -218,6 +229,28 @@ export default function TokenDetailPage() {
                         <ImageIcon className="h-3 w-3" strokeWidth={1.6} />
                         <span>Share Card (PNG)</span>
                       </a>
+                      {botUsername && (
+                        <a
+                          href={`https://t.me/${botUsername}?start=watch_${encodeURIComponent(report.address)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E7E5DE] bg-white px-2 py-1 text-xs font-medium text-[#141518] transition hover:border-[#0F5C4D]/40 hover:text-[#0F5C4D]"
+                        >
+                          <Bell className="h-3 w-3 text-[#0F5C4D]" strokeWidth={1.6} />
+                          <span>Watch in Telegram</span>
+                        </a>
+                      )}
+                      {pageUrl && (
+                        <a
+                          href={`https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(`Wrapped Safety Report for $${report.market.symbol} (${report.skeptic.riskLevel} · ${report.skeptic.riskScore}/100)`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E7E5DE] bg-white px-2 py-1 text-xs font-medium text-[#575A63] transition hover:border-[#D6D3C9] hover:text-[#141518]"
+                        >
+                          <Send className="h-3 w-3" strokeWidth={1.6} />
+                          <span>Share to Chat</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -583,7 +616,7 @@ export default function TokenDetailPage() {
                     <span className="text-[11px] font-medium text-[#878A94]">Jupiter V2</span>
                   </div>
                   <p className="mt-1 text-xs text-[#575A63]">
-                    Preview live route, run a $0 test swap, or sign directly in your wallet.
+                    Preview live route, run a $0 simulation, or sign directly in your wallet.
                   </p>
 
                   <div className="mt-4">
