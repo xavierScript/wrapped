@@ -82,18 +82,17 @@ export default function HomePage() {
             </h1>
             <div className="mt-4 max-w-xl space-y-2.5 text-[15px] leading-relaxed text-[#575A63]">
               <p>
-                <strong className="text-[#141518]">In Telegram:</strong> Check tokens by address,
-                voice note, or chart screenshot, inspect any wallet’s PnL, create multi-currency{" "}
-                <code className="font-mono text-xs text-[#141518]">/pay</code> links, get live
-                liquidity alerts, and generate weekly{" "}
-                <code className="font-mono text-xs text-[#141518]">/wrapped</code> recap cards—all
-                inside your group or DM.
+                <strong className="text-[#141518]">In Telegram:</strong> Paste a Solana token
+                address, send a voice note asking about a token, or forward a chart screenshot.
+                Wrapped replies with live CoinGecko market and holder checks, remembers what your
+                group looked at before, alerts you if pool liquidity drops, and builds weekly{" "}
+                <code className="font-mono text-xs text-[#141518]">/wrapped</code> recap cards.
               </p>
               <p>
-                <strong className="text-[#141518]">Here on the web:</strong> Browse live Solana
-                pools and interactive price charts, verify liquidity with a live $100 buy-then-sell
-                exit test, simulate swaps for $0, and sign swaps or payments directly with your own
-                wallet.
+                <strong className="text-[#141518]">Here on the web:</strong> Explore live Solana
+                pools and full token charts, verify liquidity with a live $100 buy-then-sell exit
+                test, inspect any wallet’s PnL, create multi-currency payment links, or simulate and
+                sign swaps directly with your own wallet.
               </p>
             </div>
 
