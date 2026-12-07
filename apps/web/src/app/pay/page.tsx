@@ -69,9 +69,10 @@ export default function PayCreatePage() {
             Price in local currency, get paid from any Solana token
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#575A63]">
-            Create a shareable Solana payment link priced in EUR, GBP, NGN, USD, CAD, AUD, MYR, or
-            PHP. Payers can settle with SOL, USDC, JUP, BONK, or WIF — Wrapped quotes the live
-            CoinGecko rate and checks pool liquidity before they sign.
+            Create a shareable Solana payment link priced in NGN, EUR, GBP, USD, CAD, AUD, MYR, or
+            PHP. Friends can pay with SOL, USDC, JUP, BONK, or WIF — Wrapped uses the same live
+            CoinGecko pool liquidity check behind our token safety reports so payers can simulate
+            for $0 before signing.
           </p>
         </div>
 
@@ -187,8 +188,8 @@ export default function PayCreatePage() {
             <ShieldCheck className="h-3.5 w-3.5 text-[#0F5C4D]" strokeWidth={1.6} />
             <span>
               Tip: You can also run{" "}
-              <code className="font-mono text-[#575A63]">/pay 25 EUR &lt;wallet&gt;</code> directly
-              in Telegram.
+              <code className="font-mono text-[#575A63]">/pay 25000 NGN &lt;wallet&gt;</code>{" "}
+              directly in Telegram.
             </span>
           </p>
         </form>

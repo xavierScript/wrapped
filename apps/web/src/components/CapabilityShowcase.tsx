@@ -40,7 +40,7 @@ const CAPABILITIES: CapabilityItem[] = [
     botTitle: "Pre-Swap Check · New Token",
     botStatus: { label: "High Risk · 68/100", tone: "red" },
     botBody:
-      "Pool liquidity is thin ($14.2K), top 10 wallets hold 58%, and our live $100 buy-then-sell test shows only ~$71 back (29% round-trip loss). The #1 non-pool holder equals 3.1× the entire liquidity pool.",
+      "Pool liquidity is thin ($14.2K) and top 10 wallets hold 58%. Wrapped tests buying $100 and selling it right back on Jupiter V2 — returning only ~$71 (29% loss) — and warns that the top holder owns 3.1× the whole liquidity pool.",
     botStats: [
       { label: "$100 Round-Trip", value: "~$71 back" },
       { label: "Whale vs. Pool", value: "3.1× pool" },
@@ -129,18 +129,18 @@ const CAPABILITIES: CapabilityItem[] = [
   },
   {
     id: "swaps",
-    title: "Safe Swaps & Multi-Currency /pay",
-    shortDesc: "Test-swap with $0, sign via Mini App, or pay in EUR/GBP/NGN/USD with any token.",
+    title: "Act Safely: Swaps & /pay Links",
+    shortDesc: "Simulate any swap for $0, or request payment in NGN/EUR/GBP/USD payable in any token.",
     icon: ArrowRightLeft,
     userSender: "David · Group Chat",
-    userMessage: "/pay 25 EUR vines1…NKPTg Dinner split",
-    botTitle: "Wrapped Payment Request · €25.00 (≈ 26.90 USDC)",
+    userMessage: "/pay 25000 NGN vines1…NKPTg Dinner split",
+    botTitle: "Wrapped Payment Request · ₦25,000 (≈ 16.50 USDC)",
     botStatus: { label: "Any Solana Token", tone: "green" },
     botBody:
-      "Recipients settle in USDC while payers use SOL, USDC, JUP, BONK, or WIF. Wrapped checks live CoinGecko exchange rates and pool liquidity, opens right inside Telegram's Mini App, and supports $0 dry-run testing.",
+      "Once you've checked a token, act safely from the same chat. Open the web app or Telegram Mini App to simulate any swap for $0 and sign in Phantom or Solflare — or create a local-currency payment link that verifies liquidity before your friend pays.",
     botStats: [
-      { label: "Fiat Pricing", value: "8 Currencies" },
-      { label: "Test Mode", value: "$0 Dry-Run" },
+      { label: "Local Fiat", value: "8 Currencies" },
+      { label: "Pre-Sign Check", value: "$0 Simulation" },
       { label: "Signing", value: "Your Wallet" },
     ],
     botNote: "Wrapped never holds your keys — works for both swaps and multi-currency payments.",
@@ -163,11 +163,11 @@ export function CapabilityShowcase() {
     <section className="space-y-6">
       <div className="max-w-2xl">
         <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#141518]">
-          How Telegram &amp; Web work together
+          One flow across Telegram &amp; the web
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-[#575A63]">
-          Start any check, alert, or payment request in Telegram — then open the interactive report
-          or non-custodial checkout on the web whenever you want to look deeper or sign.
+          Check a token in chat, verify exitability with a live $100 test, track changes over time,
+          and act safely on the web whenever you're ready to swap or pay.
         </p>
       </div>
 

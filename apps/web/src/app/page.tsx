@@ -297,34 +297,35 @@ export default function HomePage() {
             <div className="md:pr-8">
               <p className="font-mono text-xs font-semibold text-[#0F5C4D]">01</p>
               <h3 className="mt-2 text-sm font-semibold text-[#141518]">
-                Add Wrapped or start a DM
+                Start in Telegram or on the web
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-[#575A63]">
-                Open a direct message with Wrapped or add it to your group chat. It stays quiet
-                during normal conversation and only chimes in when crypto tokens come up.
+                Add Wrapped to a group chat, message it privately, or check any token right here. In
+                groups, it stays quiet during normal chat and only replies when tokens come up.
               </p>
             </div>
 
             <div className="md:px-8">
               <p className="font-mono text-xs font-semibold text-[#0F5C4D]">02</p>
               <h3 className="mt-2 text-sm font-semibold text-[#141518]">
-                Paste an address, speak, or send a screenshot
+                Check exitability &amp; track changes
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-[#575A63]">
-                Drop any Solana contract address, record a voice note asking a question, or forward
-                a chart screenshot. Wrapped fetches live CoinGecko data and replies in plain
-                English.
+                Paste an address, send a voice note, or forward a chart screenshot. Wrapped runs a
+                live $100 exit test, remembers past group checks, watches liquidity, and builds
+                weekly <code className="font-mono text-[#141518]">/wrapped</code> cards.
               </p>
             </div>
 
             <div className="md:pl-8">
               <p className="font-mono text-xs font-semibold text-[#0F5C4D]">03</p>
               <h3 className="mt-2 text-sm font-semibold text-[#141518]">
-                Watch, compare, or review a swap safely
+                Act safely from the same chat
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-[#575A63]">
-                Tap inline buttons to watch liquidity live, compare against SOL, or open a
-                non-custodial checkout link where you can simulate a swap for $0 before signing.
+                Open the web app (or Mini App in DM) to simulate any swap for $0, create a
+                local-currency <code className="font-mono text-[#141518]">/pay</code> link payable
+                in any Solana token, and sign directly in Phantom or Solflare.
               </p>
             </div>
           </div>
@@ -347,8 +348,9 @@ export default function HomePage() {
             <div className="border-t border-[#E7E5DE] pt-4">
               <h3 className="text-sm font-semibold text-[#141518]">You always hold your keys</h3>
               <p className="mt-1 text-xs leading-relaxed text-[#575A63]">
-                Wrapped prepares Jupiter Swap V2 quotes and simulations, but it can never move your
-                funds or sign transactions. Every swap is approved directly in Phantom or Solflare.
+                Wrapped prepares Jupiter Swap V2 quotes and $0 simulations, but it can never move
+                your funds or sign transactions. Every swap and payment is approved directly in
+                Phantom or Solflare.
               </p>
             </div>
 

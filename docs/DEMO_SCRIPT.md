@@ -1,43 +1,43 @@
-# Wrapped — 2:50 Consumer Track Winning Demo Script
+# Wrapped — 2:50 Consumer Track Demo Script
 
-**Goal:** Show judges in under 3 minutes why Wrapped stands out from 150+ submissions: plain-English clarity any crypto beginner understands immediately, deep CoinGecko Analyst data (`megafilter`, Wallet PnL, Top Holders, WebSocket `G1`, fiat rates), real Solana utility (`$100` Round-Trip Exit Test, Mini App, Jupiter V2 swaps, multi-currency `/pay`), and shareable `/wrapped` PNG cards.
+**Goal:** Tell one continuous, plain-English story in under 3 minutes: **A friend drops a token in Telegram → Check & understand exitability → Remember & watch → Act safely (swap or `/pay`) on the web.** Every screen is live on **Solana Mainnet**.
 
 **Prep Before Recording:**
-1. Make sure both Railway (`apps/bot`) and Vercel (`apps/web`) are live with the latest `main` push and Supabase `db:push` complete.
-2. Have a Telegram group chat open with `@your_wrapped_bot` added (and a couple of prior token checks in history so `/wrapped` shows real backtested stats!).
-3. Have your live Vercel URL open in Chrome with Phantom or Solflare ready.
+1. Confirm both Railway (`@wrapped_long_tail_bot`) and Vercel (`https://usewrapped.vercel.app`) are live on the latest `main` commit.
+2. Have a Telegram group chat open with `@wrapped_long_tail_bot` added (with 2–3 prior checks in chat history so `/wrapped` shows real backtested stats!).
+3. Have `https://usewrapped.vercel.app` open in Chrome with Phantom or Solflare connected.
 
 ---
 
 ## Beat-by-Beat Script (2:50 Total)
 
-### 0:00 – 0:25 | Hook Inside a Real Telegram Group
+### 0:00 – 0:25 | Hook: The Group-Chat Problem
 - **Screen:** Telegram group chat.
-- **Say:** *"When a friend drops a Solana token in a group chat, beginners have no idea what '$42k liquidity' even means — or whether they can actually sell if they buy. Meet **Wrapped**: ask, check, and act on Solana without leaving your chat."*
-- **Action:** Paste a Solana token address (e.g., `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`, or a freshly launched token from your homepage Radar!).
+- **Say:** *"A friend drops a Solana token address in your Telegram group. You open four tabs to check liquidity and holders, and seeing '$38K liquidity' still doesn't tell you if you can actually sell. We built **Wrapped** — one companion across Telegram and the web so you can check, swap, and pay safely on Solana Mainnet."*
+- **Action:** Paste `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN` (zero slash commands!) right in the group.
 
-### 0:25 – 1:00 | The `$100` Round-Trip Exit Test + Whale Shock + Share Card
-- **Screen:** Wrapped replies automatically (zero slash commands!) with the **Pre-Swap Check** card.
+### 0:25 – 1:00 | Live `$100` Exit Test + Whale Check + Share Card
+- **Screen:** Wrapped replies automatically with the **Safety Check** card.
 - **Highlight:**
-  - Plain-English Risk Score (`0–100`), CoinGecko Liquidity, Pool Age, Authorities, and Skeptic Check.
-  - **The standout line:** **`🔁 $100 Round-Trip: ~$98.60 back (1.4% cost)`** and **`🐋 Whale vs. Pool: #1 holder = 0.08× pool liquidity`**. Explain: *"CoinGecko doesn't have Solana honeypot scanning, so Wrapped runs a live buy-then-sell Jupiter V2 quote to catch hidden sell taxes and exit traps in real dollars."*
-  - Tap **🖼 Share Card** → watch Wrapped drop a crisp Warm Paper `1200×630` PNG Safety Card right into the chat!
+  - Plain-English risk score (`LOW · 15/100`), CoinGecko liquidity, pool age, revoked authorities, and Skeptic Check.
+  - **The standout line:** **`🔁 $100 Round-Trip: ~$99.92 back (0.08% cost)`**. Explain: *"Because CoinGecko doesn't support Solana honeypot flags, Wrapped tests buying $100 and selling it right back on Jupiter V2 so any beginner immediately sees if they can exit."*
+  - Tap **🖼 Share Card** → Wrapped drops a crisp Warm Paper `1200×630` PNG card right into the chat.
 
-### 1:00 – 1:30 | Voice Note + Backtested `/wrapped` Group Digest
+### 1:00 – 1:30 | Voice Notes, Group Memory & Backtested `/wrapped`
 - **Screen:** Telegram chat.
-- **Action 1 (Voice Note):** Send a 5-second voice note: *"Hey Wrapped, compare JUP and BONK — which one has deeper liquidity?"* → show live verified CoinGecko answer with clean formatting.
-- **Action 2 (`/wrapped`):** Type `/wrapped` → Wrapped backtests your group's checks against live CoinGecko prices and posts a visual **"Your Group’s Week — Wrapped"** PNG card showing tokens checked, high-risk flags, rugs dodged, and top group call!
+- **Action 1 (Voice Note):** Send a 5-second voice note: *"Hey Wrapped, compare JUP and BONK — which one has deeper liquidity?"* → show live verified CoinGecko answer (zero raw markdown asterisks).
+- **Action 2 (`/wrapped` + `/watch`):** Run `/wrapped` → show the backtested weekly PNG card (tokens checked, rugs dodged, top call) and mention `/watch` streams live CoinGecko WebSocket liquidity-drop alerts.
 
-### 1:30 – 2:15 | Native Mini App Swap Checkout + Multi-Currency `/pay`
-- **Screen:** Tap **💱 Quote 0.1 SOL** → open the checkout page (`/swap/[intentId]`).
+### 1:30 – 2:15 | Act Safely on the Web: `$0` Swap Simulation & Multi-Currency `/pay`
+- **Screen:** Tap **💱 Quote 0.1 SOL** (opens `/swap/[intentId]`, or Mini App in DM).
 - **Highlight:**
-  - Pre-Swap CoinGecko Safety Gate + `$100` Round-Trip card on the left; live 30s Jupiter V2 ticket on the right.
-  - Click **Test Swap (No Funds Needed)** → verify live route & dry-run RPC simulation (*$0 spent — judges can test with an empty wallet!*). *(If you have 0.01 SOL funded, click **Sign & Swap with Wallet** and show the live Solscan link posted back into Telegram!)*
-- **Quick `/pay` showcase:** Run `/pay 25 EUR <wallet> Dinner split` (or open `/pay` on web) → show live CoinGecko `EUR → USDC` rate, switch payer token to `SOL` or `JUP` with live liquidity verification, and run **Test Payment ($0)**.
+  - Safety Report + `$100` Exit Test on the left; live 30s Jupiter V2 quote on the right.
+  - Click **Simulate Swap ($0 Needed)** → verify live route & Solana RPC simulation (*$0 spent, strictly non-custodial*).
+- **Smooth bridge to `/pay`:** *"Once you've checked a token, you can also split expenses from the same chat."* Run `/pay 25000 NGN <wallet> Dinner split` (or open `/pay` on web) → open the link, show live CoinGecko `NGN → USDC` rate, pick `SOL` or `JUP` with live pool liquidity verification, and click **Simulate Payment ($0 Needed)**.
 
-### 2:15 – 2:50 | Live CoinGecko Megafilter Radar & Wallet PnL Closing
-- **Screen:** Switch to your Vercel Home page (`/`).
+### 2:15 – 2:50 | Live CoinGecko Megafilter Radar, Wallet PnL & Close
+- **Screen:** Switch to `https://usewrapped.vercel.app`.
 - **Show:**
-  - The calm Warm Paper UI + live **"Live on Solana right now"** Radar powered by CoinGecko Analyst `megafilter` — flip from **Active Pools** to **Fresh Launches (<48h)** and click a live new launch into `/token/[address]` (interactive 24h OHLCV chart + safety checklist).
+  - The Warm Paper homepage + **Live on Solana right now** Radar powered by CoinGecko Analyst `megafilter` — flip from **Active Pools** to **Fresh Launches (<48h)** and click a token into `/token/[address]` (24h OHLCV chart + **Watch in Telegram** deep link).
   - Briefly flash `/wallet` (**Try a Sample Solana Wallet** + clickable holdings + Wallet Wrapped PNG card).
-- **Close:** *"Wrapped turns CoinGecko's deepest Solana data and Jupiter's routing into an everyday companion anyone can understand in five seconds. Live today on Telegram and the web."*
+- **Close:** *"Wrapped connects CoinGecko's deepest Solana data and Jupiter V2 routing into one everyday companion across Telegram and the web. Live today on Solana Mainnet."*

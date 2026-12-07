@@ -14,14 +14,16 @@
 
 ---
 
-## The Consumer Problem & Two-Arm Solution
+## The Consumer Problem & One Connected Flow
 
-Everyday Solana users don't live inside ten-tab pro trading terminals — they discover tokens, ask friends *"is this legit?"*, and split expenses **inside Telegram chats**. When someone new to crypto sees *"$42K liquidity"* or *"top 10 hold 58%"*, they still don't know if they can actually sell back out, whether a single whale can drain the pool, or how to pay a friend €25 without manually converting tokens.
+A friend drops a Solana token address in your Telegram group. You open four tabs to check liquidity, holders, and sell pressure — and seeing *"$38K liquidity"* still doesn't tell you if you can actually exit, or whether the top wallet owns more than the whole pool.
 
-**Wrapped** solves this as **one unified consumer product across two complementary arms**:
+**Wrapped** turns that chaos into one plain-English flow across **Telegram** and the **Web**:
 
-- **Wrapped in Telegram (`@wrapped_long_tail_bot`):** Paste any Solana token address, send a **voice note** asking about a token, or forward a **chart screenshot**. Wrapped replies in plain English using live CoinGecko Pro data, remembers what your group checked before, alerts your chat in real time if pool liquidity drops, checks any wallet's PnL, creates multi-currency `/pay` links, and builds shareable weekly `/wrapped` recap cards.
-- **Wrapped on the Web & Telegram Mini App (`usewrapped.vercel.app`):** Explore live Solana pools and interactive price charts, verify real exitability with a live **`$100` buy-then-sell exit test**, inspect wallet PnL, create multi-currency payment links, simulate swaps for **`$0`**, and sign transactions safely with your own Phantom, Solflare, or Backpack wallet.
+1. **Check in chat or on the web:** In Telegram (`@wrapped_long_tail_bot`), drop a token address, send a voice note, or forward a chart screenshot — Wrapped ignores numbers in the image and fetches live data from CoinGecko Pro. On the web (`usewrapped.vercel.app`), browse live Solana pools, 24h charts, and wallet PnL.
+2. **See real exitability in dollars:** Wrapped tests buying `$100` of the token and selling it right back on Jupiter V2, showing how much you'd actually get back (e.g., `~$99.92`), and warns you if the #1 non-pool holder owns more than the whole pool.
+3. **Remember & watch automatically:** Wrapped remembers what your group checked before, streams live CoinGecko WebSocket (`G1`) liquidity-drop alerts via `/watch`, and generates backtested weekly `/wrapped` PNG cards showing rugs dodged and top calls.
+4. **Act safely from the same chat:** Open the web app (or Telegram Mini App) to simulate any swap for `$0` and sign directly in Phantom or Solflare — or create a multi-currency `/pay 25000 NGN` link so friends can pay with any Solana token while you settle in USDC.
 
 ---
 
@@ -36,7 +38,7 @@ Everything below is **live on Solana Mainnet** right now — no local setup or w
 | 3 | **Shareable `1200×630` PNG Cards** | [Token PNG](https://usewrapped.vercel.app/api/card/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN) · [Wallet PNG](https://usewrapped.vercel.app/api/card/wallet/vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg) | Server-rendered Warm Paper PNG cards generated live from CoinGecko + Jupiter data |
 | 4 | **Multi-Currency Pay Links (`/pay`)** | [Create a Payment Link](https://usewrapped.vercel.app/pay) | Price in `EUR`, `GBP`, `NGN`, `USD`, `CAD`, `AUD`, `MYR`, or `PHP` → quote any Solana token (`SOL`/`USDC`/`JUP`/`BONK`/`WIF`) → live liquidity check → **`$0` Simulation** |
 | 5 | **Wallet Holdings & PnL** | [Inspect Wallet PnL](https://usewrapped.vercel.app/wallet) | Click **"Try a Sample Solana Wallet"** (or connect your own) for live CoinGecko balances, realized/unrealized PnL, and clickable holdings |
-| 6 | **Live Telegram Bot + Mini App** | [@wrapped_long_tail_bot](https://t.me/wrapped_long_tail_bot) | Try `/check JUP`, `/compare JUP BONK`, `/pay 25 EUR <wallet> Dinner`, `/watch JUP`, `/wrapped`, or send a voice note / chart screenshot |
+| 6 | **Live Telegram Bot + Mini App** | [@wrapped_long_tail_bot](https://t.me/wrapped_long_tail_bot) | Try `/check JUP`, `/compare JUP BONK`, `/pay 25000 NGN <wallet> Dinner`, `/watch JUP`, `/wrapped`, or send a voice note / chart screenshot |
 | 7 | **Solana Action (Blink) + API Health** | [actions.json](https://wrapped-bot-production.up.railway.app/actions.json) · [Health](https://wrapped-bot-production.up.railway.app/health) | Spec-compliant Blink (`https://wrapped-bot-production.up.railway.app/api/actions/swap?outputMint=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`, testable on [dial.to](https://dial.to)) |
 
 ---
@@ -56,7 +58,7 @@ Everything below is **live on Solana Mainnet** right now — no local setup or w
 ## Why Wrapped Stands Out for Everyday Consumers
 
 1. **Live `$100` Round-Trip Exit Test & Whale-vs-Pool Depth:**  
-   CoinGecko's docs note `no_honeypot` is unavailable on Solana, and raw liquidity figures mean little to newcomers. Wrapped runs live forward (`SOL → Token`) and immediate reverse (`Token → SOL`) Jupiter Swap V2 quotes priced via CoinGecko to answer in plain English: *"Buying `$100` and selling right back returns `~$99.92` (`0.08%` cost)"* — automatically flagging unexitable traps and comparing the #1 non-pool holder directly against total pool liquidity.
+   CoinGecko's docs note `no_honeypot` is unavailable on Solana, and seeing *"$38K liquidity"* doesn't tell someone new to crypto if they can actually sell. Wrapped tests buying `$100` and selling it right back via Jupiter Swap V2 (priced via CoinGecko), showing how much you'd get back (`~$99.92` on JUP) — automatically flagging exit traps and warning if the top holder owns more than the whole liquidity pool.
 2. **Multi-Currency "Pay with Any Token" (`/pay` + Solana Pay):**  
    Merchants and friends price requests in local fiat (`EUR`, `GBP`, `NGN`, `USD`, `CAD`, `AUD`, `MYR`, `PHP`) using live CoinGecko exchange rates. Payers settle using `SOL`, `USDC`, `JUP`, `BONK`, or `WIF` after Wrapped checks pool liquidity and quotes the USDC conversion — with a **`$0` Simulation** button and 1-tap **Send in Telegram**.
 3. **Backtested `/wrapped` Weekly Group & Wallet Digest:**  
