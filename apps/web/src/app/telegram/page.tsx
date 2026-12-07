@@ -67,6 +67,18 @@ const COMMANDS = [
     purpose: "Inspect token balances, realized PnL, and unrealized PnL for any Solana wallet.",
   },
   {
+    command: "/wrapped [wallet]",
+    copy: "/wrapped",
+    purpose:
+      "Generate a shareable PNG Wrapped card: backtests your group's weekly checks (rugs dodged & top call) or summarizes a Solana wallet.",
+  },
+  {
+    command: "/pay <amount> <currency> <wallet> [memo]",
+    copy: "/pay 25 EUR vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg Dinner split",
+    purpose:
+      "Create a payment request in EUR, GBP, NGN, USD, CAD, AUD, MYR, or PHP — payable with SOL, USDC, JUP, BONK, or WIF.",
+  },
+  {
     command: "/watch JUP",
     copy: "/watch JUP",
     purpose: "Subscribe this chat to live CoinGecko WebSocket alerts for liquidity drops & price moves.",
@@ -224,8 +236,9 @@ export default function TelegramGuidePage() {
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-[#575A63]">
                 Every reply includes one-tap buttons for <strong>Deep Dive</strong>,{" "}
-                <strong>vs SOL</strong>, <strong>Watch</strong> (live alerts), and{" "}
-                <strong>Quote 0.1 SOL</strong> to open the safe checkout page here.
+                <strong>vs SOL</strong>, <strong>Watch</strong> (live alerts),{" "}
+                <strong>Share Card</strong> (PNG), and <strong>Quote 0.1 SOL</strong> — opening
+                natively inside Telegram’s Mini App in DMs.
               </p>
             </div>
           </div>
