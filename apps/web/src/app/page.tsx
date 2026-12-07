@@ -68,6 +68,15 @@ export default function HomePage() {
         <section className="grid items-center gap-10 pt-2 lg:grid-cols-12 lg:gap-12">
           {/* Left: Consumer Utility Entry */}
           <div className="lg:col-span-7">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E7E5DE] bg-white px-3 py-1 text-xs font-medium text-[#575A63] shadow-[0_1px_2px_rgba(20,21,24,0.03)]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0F5C4D]/50" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0F5C4D]" />
+              </span>
+              <span className="font-semibold text-[#141518]">Live on Solana Mainnet</span>
+              <span className="text-[#D6D3C9]">·</span>
+              <span>CoinGecko Pro + Jupiter V2</span>
+            </div>
             <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#141518] sm:text-[42px] sm:leading-[1.12]">
               Ask, check, and act on Solana, without leaving your chat.
             </h1>

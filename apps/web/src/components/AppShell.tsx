@@ -35,6 +35,14 @@ function WrappedBrandMark() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const chainEnv = process.env.NEXT_PUBLIC_SOLANA_CHAIN ?? "solana:mainnet";
+  const networkLabel =
+    chainEnv === "solana:devnet"
+      ? "Solana Devnet"
+      : chainEnv === "solana:testnet"
+        ? "Solana Testnet"
+        : "Solana Mainnet";
+  const isMainnet = chainEnv === "solana:mainnet";
   const isInspect =
     pathname === "/" || pathname.startsWith("/token") || pathname.startsWith("/swap");
   const isPay = pathname.startsWith("/pay");
@@ -76,7 +84,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             </nav>
           </div>
 
-          <WalletConnectButton />
+          <div className="flex items-center gap-2.5">
+            <span
+              className="hidden items-center gap-1.5 rounded-full border border-[#E7E5DE] bg-white px-2.5 py-1 text-[11px] font-medium text-[#575A63] sm:inline-flex"
+              title={`Connected to live ${networkLabel} data and execution`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isMainnet ? "bg-[#0F5C4D]" : "bg-[#B45309]"
+                }`}
+              />
+              <span className="hidden md:inline">Live on </span>
+              <span>{isMainnet ? "Mainnet" : networkLabel.replace("Solana ", "")}</span>
+            </span>
+            <WalletConnectButton />
+          </div>
         </div>
       </header>
 
@@ -89,8 +111,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium text-[#575A63]">Wrapped</span>
             <span>·</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#0F5C4D]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0F5C4D]" />
+              Live on {networkLabel}
+            </span>
+            <span>·</span>
             <span>
-              Non-custodial Solana companion · Risk checks are informational, not financial advice.
+              Non-custodial · Risk checks are informational, not financial advice.
             </span>
           </div>
           <a
