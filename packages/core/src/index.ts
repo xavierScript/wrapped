@@ -14,6 +14,7 @@ export * from "./analysts/comparator.js";
 export * from "./analysts/walletAnalyzer.js";
 export * from "./analysts/radar.js";
 export * from "./digest/wrappedDigest.js";
+export * from "./payments/paymentEngine.js";
 export * from "./memory/communityMemory.js";
 export * from "./watchers/alertEvaluator.js";
 export * from "./multimodal/extractor.js";

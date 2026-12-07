@@ -37,6 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isInspect =
     pathname === "/" || pathname.startsWith("/token") || pathname.startsWith("/swap");
+  const isPay = pathname.startsWith("/pay");
   const isWallet = pathname.startsWith("/wallet");
   const isTelegram = pathname.startsWith("/telegram");
 
@@ -63,11 +64,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link href="/" className={navLinkClass(isInspect)}>
                 Inspect
               </Link>
+              <Link href="/pay" className={navLinkClass(isPay)}>
+                Pay
+              </Link>
               <Link href="/wallet" className={navLinkClass(isWallet)}>
                 Wallet
               </Link>
               <Link href="/telegram" className={navLinkClass(isTelegram)}>
-                Telegram Bot
+                Telegram
               </Link>
             </nav>
           </div>

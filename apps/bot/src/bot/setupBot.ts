@@ -1,20 +1,24 @@
 import { Bot, InlineKeyboard, InputFile } from "grammy";
 import {
   COINGECKO_ATTRIBUTION,
+  SUPPORTED_FIAT_CURRENCIES,
   WELL_KNOWN_SOLANA_MINTS,
   analyzeSolanaWallet,
   answerCryptoQuestion,
   buildGroupWrappedDigest,
   buildWalletWrappedDigest,
   compareSolanaTokens,
+  convertFiatToUsdc,
   detectMessageContext,
   extractTokenFromScreenshot,
   forgetChatMemory,
   formatElapsedTime,
+  formatFiatAmount,
   getRecentChatSnapshots,
   investigateSolanaToken,
   isLikelySolanaAddress,
   isMemoryEnabled,
+  isSupportedFiatCurrency,
   prisma,
   recordAndDiffTokenInvestigation,
   resolveSolanaTokenAddress,
@@ -170,6 +174,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
         "<code>/compare &lt;A&gt; &lt;B&gt;</code> — Compare two Solana tokens",
         "<code>/wallet &lt;address&gt;</code> — Check Solana wallet holdings &amp; PnL",
         "<code>/wrapped [wallet]</code> — Visual weekly Group or Wallet Wrapped card",
+        "<code>/pay &lt;amt&gt; &lt;EUR|GBP|NGN|USD&gt; &lt;wallet&gt; [memo]</code> — Request payment payable in any Solana token",
         "<code>/watch &lt;symbol or CA&gt;</code> — Monitor live liquidity drops &amp; price swings",
         "<code>/watchlist</code> — View active watched tokens in this chat",
         "<code>/unwatch &lt;symbol or CA&gt;</code> — Stop alerts for a token",
@@ -392,6 +397,109 @@ export function createWrappedBot(deps: BotDeps): Bot {
         ctx.chat.id,
         waitMsg.message_id,
         `⚠️ Could not generate Group Wrapped: ${escapeHtml(err instanceof Error ? err.message : "Unknown error")}`,
+        { parse_mode: "HTML" },
+      );
+    }
+  });
+
+  // --- /pay Command (Multi-Currency Payment Request Payable in Any Token) ---
+  bot.command("pay", async (ctx) => {
+    const raw = ctx.match?.trim() ?? "";
+    const parts = raw.split(/\s+/).filter(Boolean);
+    if (parts.length < 3) {
+      await ctx.reply(
+        [
+          "💳 <b>Create a Multi-Currency Payment Request</b>",
+          "",
+          "Usage: <code>/pay &lt;amount&gt; &lt;currency&gt; &lt;recipient_solana_wallet&gt; [memo]</code>",
+          "Example: <code>/pay 25 EUR vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg Dinner split</code>",
+          "",
+          `Supported currencies: ${SUPPORTED_FIAT_CURRENCIES.join(", ")}`,
+        ].join("\n"),
+        { parse_mode: "HTML" },
+      );
+      return;
+    }
+
+    const amountNum = Number(parts[0]);
+    const currency = parts[1]!.toUpperCase();
+    const recipient = parts[2]!;
+    const memo = parts.slice(3).join(" ").trim() || null;
+
+    if (!Number.isFinite(amountNum) || amountNum <= 0) {
+      await ctx.reply("⚠️ Please enter a valid positive payment amount.");
+      return;
+    }
+    if (!isSupportedFiatCurrency(currency)) {
+      await ctx.reply(
+        `⚠️ Unsupported currency <b>${escapeHtml(currency)}</b>. Supported: ${SUPPORTED_FIAT_CURRENCIES.join(", ")}`,
+        { parse_mode: "HTML" },
+      );
+      return;
+    }
+    if (!isLikelySolanaAddress(recipient)) {
+      await ctx.reply("⚠️ Please provide a valid Solana recipient wallet address.");
+      return;
+    }
+
+    const waitMsg = await ctx.reply("💳 Converting live fiat rate via CoinGecko…");
+    try {
+      const conv = await convertFiatToUsdc(amountNum, currency, coingecko);
+      const payment = await prisma.paymentRequest.create({
+        data: {
+          chatId: String(ctx.chat.id),
+          creatorUserId: String(ctx.from?.id ?? ""),
+          recipientWallet: recipient,
+          fiatCurrency: conv.fiatCurrency,
+          fiatAmount: conv.fiatAmount,
+          usdcAmount: conv.usdcAmount,
+          usdcAmountAtomic: conv.usdcAmountAtomic,
+          fiatPerUsdcRate: conv.fiatPerUsdcRate,
+          memo,
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        },
+      });
+
+      const payUrl = `${env.WEB_APP_URL.replace(/\/$/, "")}/pay/${payment.id}`;
+      const kb = new InlineKeyboard();
+      if (payUrl.startsWith("https://")) {
+        if (ctx.chat.type === "private") {
+          kb.webApp("💳 Pay with Any Token", payUrl);
+        } else {
+          kb.url("💳 Pay with Any Token", payUrl);
+        }
+      }
+
+      const shortRecipient = `${recipient.slice(0, 6)}…${recipient.slice(-4)}`;
+      await ctx.api.editMessageText(
+        ctx.chat.id,
+        waitMsg.message_id,
+        [
+          `💳 <b>Wrapped Payment Request</b>`,
+          "",
+          `• Amount: <b>${escapeHtml(formatFiatAmount(conv.fiatAmount, conv.fiatCurrency))}</b> (≈ <b>${conv.usdcAmount.toFixed(2)} USDC</b>)`,
+          `• Rate: 1 USDC = ${conv.fiatPerUsdcRate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${conv.fiatCurrency}`,
+          `• Recipient: <code>${escapeHtml(shortRecipient)}</code>`,
+          memo ? `• Memo: ${escapeHtml(memo)}` : "",
+          "",
+          `Pay with <b>SOL, USDC, JUP, BONK, or WIF</b> — Wrapped verifies live liquidity and converts via Jupiter V2.`,
+          `🔗 <code>${escapeHtml(payUrl)}</code>`,
+          "",
+          attributionFooter(),
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        {
+          parse_mode: "HTML",
+          reply_markup: payUrl.startsWith("https://") ? kb : undefined,
+          link_preview_options: { is_disabled: true },
+        },
+      );
+    } catch (err) {
+      await ctx.api.editMessageText(
+        ctx.chat.id,
+        waitMsg.message_id,
+        `⚠️ Could not create payment request: ${escapeHtml(err instanceof Error ? err.message : "Unknown error")}`,
         { parse_mode: "HTML" },
       );
     }

@@ -76,3 +76,25 @@ model SwapIntent {
 
   @@index([expiresAt])
 }
+
+/// Multi-currency Solana payment requests (priced in local fiat, payable with any Solana token, settled in USDC)
+model PaymentRequest {
+  id               String   @id @default(cuid())
+  chatId           String
+  creatorUserId    String
+  recipientWallet  String
+  fiatCurrency     String   // USD | EUR | GBP | NGN | CAD | AUD | MYR | PHP
+  fiatAmount       Float
+  usdcAmount       Float
+  usdcAmountAtomic String
+  fiatPerUsdcRate  Float
+  memo             String?
+  status           String   @default("PENDING") // PENDING | PAID | EXPIRED
+  paidByWallet     String?
+  paidWithSymbol   String?
+  txSignature      String?
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+
+  @@index([expiresAt])
+}

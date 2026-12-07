@@ -2,15 +2,21 @@ import type { FastifyInstance } from "fastify";
 import type { Bot } from "grammy";
 import {
   COINGECKO_ATTRIBUTION,
+  SUPPORTED_FIAT_CURRENCIES,
+  SUPPORTED_PAYER_TOKENS,
   WELL_KNOWN_SOLANA_MINTS,
   analyzeSolanaWallet,
   buildGroupWrappedDigest,
   buildWalletWrappedDigest,
   compareSolanaTokens,
+  convertFiatToUsdc,
+  formatFiatAmount,
   getSolanaRadarFeed,
   investigateSolanaToken,
   isLikelySolanaAddress,
+  isSupportedFiatCurrency,
   prisma,
+  quotePaymentInAnyToken,
   type AppEnv,
   type CoinGeckoClient,
   type JupiterSwapClient,
@@ -506,6 +512,195 @@ export function registerApiRoutes(server: FastifyInstance, deps: ApiRouteDeps): 
     } catch (err) {
       return reply.status(502).send({
         error: err instanceof Error ? err.message : "Jupiter swap execution failed",
+      });
+    }
+  });
+
+  // --- Multi-Currency Solana Payment Routes (Sprint D) ---
+  server.post<{
+    Body: {
+      fiatAmount?: number | string;
+      fiatCurrency?: string;
+      recipientWallet?: string;
+      memo?: string;
+      chatId?: string;
+      creatorUserId?: string;
+    };
+  }>("/api/pay/request", async (request, reply) => {
+    const body = request.body ?? {};
+    const fiatAmount = Number(body.fiatAmount);
+    const currency = String(body.fiatCurrency ?? "USD").toUpperCase();
+    const recipientWallet = String(body.recipientWallet ?? "").trim();
+    const memo = body.memo?.trim().slice(0, 120) || null;
+
+    if (!Number.isFinite(fiatAmount) || fiatAmount <= 0 || fiatAmount > 1_000_000) {
+      return reply.status(400).send({ error: "Enter a valid positive payment amount." });
+    }
+    if (!isSupportedFiatCurrency(currency)) {
+      return reply.status(400).send({
+        error: `Unsupported currency. Choose one of: ${SUPPORTED_FIAT_CURRENCIES.join(", ")}`,
+      });
+    }
+    if (!isLikelySolanaAddress(recipientWallet)) {
+      return reply.status(400).send({ error: "Enter a valid Solana recipient wallet address." });
+    }
+
+    try {
+      const conv = await convertFiatToUsdc(fiatAmount, currency, coingecko);
+      const payment = await prisma.paymentRequest.create({
+        data: {
+          chatId: body.chatId ?? "web",
+          creatorUserId: body.creatorUserId ?? "web",
+          recipientWallet,
+          fiatCurrency: conv.fiatCurrency,
+          fiatAmount: conv.fiatAmount,
+          usdcAmount: conv.usdcAmount,
+          usdcAmountAtomic: conv.usdcAmountAtomic,
+          fiatPerUsdcRate: conv.fiatPerUsdcRate,
+          memo,
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        },
+      });
+
+      return {
+        paymentId: payment.id,
+        payment,
+        payUrl: `${env.WEB_APP_URL.replace(/\/$/, "")}/pay/${payment.id}`,
+        attribution: COINGECKO_ATTRIBUTION,
+      };
+    } catch (err) {
+      return reply.status(502).send({
+        error: err instanceof Error ? err.message : "Failed to create payment request",
+      });
+    }
+  });
+
+  server.get<{ Params: { id: string } }>("/api/pay/:id", async (request, reply) => {
+    const payment = await prisma.paymentRequest.findUnique({
+      where: { id: request.params.id },
+    });
+    if (!payment) {
+      return reply.status(404).send({ error: "Payment request not found" });
+    }
+    return {
+      payment,
+      isExpired: Date.now() > payment.expiresAt.getTime(),
+      supportedTokens: SUPPORTED_PAYER_TOKENS,
+      attribution: COINGECKO_ATTRIBUTION,
+    };
+  });
+
+  server.post<{
+    Params: { id: string };
+    Body: { payTokenMint?: string; taker?: string; simulate?: boolean };
+  }>("/api/pay/:id/quote", async (request, reply) => {
+    const payment = await prisma.paymentRequest.findUnique({
+      where: { id: request.params.id },
+    });
+    if (!payment) {
+      return reply.status(404).send({ error: "Payment request not found" });
+    }
+
+    const payTokenMint = request.body?.payTokenMint ?? WELL_KNOWN_SOLANA_MINTS.SOL;
+    if (!isLikelySolanaAddress(payTokenMint)) {
+      return reply.status(400).send({ error: "Invalid Solana token mint address" });
+    }
+
+    const taker =
+      request.body?.taker && isLikelySolanaAddress(request.body.taker)
+        ? request.body.taker
+        : undefined;
+
+    try {
+      const quote = await quotePaymentInAnyToken(
+        {
+          payTokenMint,
+          targetUsdcAmount: payment.usdcAmount,
+          recipientWallet: payment.recipientWallet,
+          memo: payment.memo,
+          takerWallet: taker,
+        },
+        { coingecko, jupiter },
+      );
+
+      let rpcSimulation = null;
+      if (request.body?.simulate && quote.transaction) {
+        rpcSimulation = await simulateBase64Transaction(env.SOLANA_RPC_URL, quote.transaction);
+      }
+
+      return {
+        quote,
+        rpcSimulation,
+      };
+    } catch (err) {
+      return reply.status(502).send({
+        error: err instanceof Error ? err.message : "Failed to quote payment in selected token",
+      });
+    }
+  });
+
+  server.post<{
+    Params: { id: string };
+    Body: {
+      signedTransaction?: string;
+      requestId?: string;
+      paidByWallet?: string;
+      paidWithSymbol?: string;
+    };
+  }>("/api/pay/:id/execute", async (request, reply) => {
+    const { signedTransaction, requestId, paidByWallet, paidWithSymbol } = request.body ?? {};
+    if (!signedTransaction || !requestId) {
+      return reply.status(400).send({ error: "signedTransaction and requestId are required" });
+    }
+
+    try {
+      const result = await jupiter.executeOrder({ signedTransaction, requestId });
+
+      if (result.signature) {
+        const updated = await prisma.paymentRequest
+          .update({
+            where: { id: request.params.id },
+            data: {
+              status: "PAID",
+              txSignature: result.signature,
+              paidByWallet: paidByWallet ?? null,
+              paidWithSymbol: paidWithSymbol ?? null,
+            },
+          })
+          .catch(() => null);
+
+        const bot = getBot?.();
+        if (bot && updated && updated.chatId !== "web") {
+          const solscanUrl = `https://solscan.io/tx/${result.signature}`;
+          await bot.api
+            .sendMessage(
+              updated.chatId,
+              [
+                `✅ <b>Payment Settled!</b>`,
+                `• Amount: <b>${escapeHtml(formatFiatAmount(updated.fiatAmount, updated.fiatCurrency))}</b> (~${updated.usdcAmount.toFixed(2)} USDC)`,
+                updated.paidWithSymbol
+                  ? `• Paid with: <b>${escapeHtml(updated.paidWithSymbol)}</b>`
+                  : "",
+                updated.memo ? `• Memo: ${escapeHtml(updated.memo)}` : "",
+                `• Explorer: <a href="${solscanUrl}">View on Solscan</a>`,
+                "",
+                attributionFooter(),
+              ]
+                .filter(Boolean)
+                .join("\n"),
+              { parse_mode: "HTML", link_preview_options: { is_disabled: true } },
+            )
+            .catch(() => undefined);
+        }
+      }
+
+      return {
+        ...result,
+        solscanUrl: result.signature ? `https://solscan.io/tx/${result.signature}` : null,
+      };
+    } catch (err) {
+      return reply.status(502).send({
+        error: err instanceof Error ? err.message : "Payment execution failed",
       });
     }
   });
