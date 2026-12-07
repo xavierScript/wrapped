@@ -238,7 +238,11 @@ export function createWrappedBot(deps: BotDeps): Bot {
         formatInvestigationCard(report, memoryDiff),
         {
           parse_mode: "HTML",
-          reply_markup: buildTokenKeyboard(resolved.address, env.WEB_APP_URL),
+          reply_markup: buildTokenKeyboard(
+            resolved.address,
+            env.WEB_APP_URL,
+            ctx.chat.type === "private",
+          ),
           link_preview_options: { is_disabled: true },
         },
       );
@@ -572,7 +576,11 @@ export function createWrappedBot(deps: BotDeps): Bot {
         formatInvestigationCard(report, memoryDiff),
         {
           parse_mode: "HTML",
-          reply_markup: buildTokenKeyboard(address, env.WEB_APP_URL),
+          reply_markup: buildTokenKeyboard(
+            address,
+            env.WEB_APP_URL,
+            ctx.chat?.type === "private",
+          ),
           link_preview_options: { is_disabled: true },
         },
       );
@@ -703,7 +711,11 @@ export function createWrappedBot(deps: BotDeps): Bot {
       const swapUrl = `${env.WEB_APP_URL.replace(/\/$/, "")}/swap/${intent.id}`;
       const kb = new InlineKeyboard();
       if (swapUrl.startsWith("https://")) {
-        kb.url("🔐 Review, Simulate & Sign", swapUrl);
+        if (ctx.chat?.type === "private") {
+          kb.webApp("🔐 Review, Simulate & Sign", swapUrl);
+        } else {
+          kb.url("🔐 Review, Simulate & Sign", swapUrl);
+        }
       }
 
       await ctx.reply(
@@ -905,7 +917,11 @@ export function createWrappedBot(deps: BotDeps): Bot {
         formatInvestigationCard(report, memoryDiff),
         {
           parse_mode: "HTML",
-          reply_markup: buildTokenKeyboard(resolved.address, env.WEB_APP_URL),
+          reply_markup: buildTokenKeyboard(
+            resolved.address,
+            env.WEB_APP_URL,
+            ctx.chat.type === "private",
+          ),
           link_preview_options: { is_disabled: true },
         },
       );
@@ -969,7 +985,11 @@ export function createWrappedBot(deps: BotDeps): Bot {
           formatInvestigationCard(report, memoryDiff),
           {
             parse_mode: "HTML",
-            reply_markup: buildTokenKeyboard(address, env.WEB_APP_URL),
+            reply_markup: buildTokenKeyboard(
+            address,
+            env.WEB_APP_URL,
+            ctx.chat?.type === "private",
+          ),
             link_preview_options: { is_disabled: true },
           },
         );

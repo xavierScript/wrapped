@@ -7,6 +7,7 @@ import {
   buildGroupWrappedDigest,
   buildWalletWrappedDigest,
   compareSolanaTokens,
+  getSolanaRadarFeed,
   investigateSolanaToken,
   isLikelySolanaAddress,
   prisma,
@@ -104,6 +105,17 @@ export function registerApiRoutes(server: FastifyInstance, deps: ApiRouteDeps): 
       jupiterConfigured: Boolean(env.JUPITER_API_KEY),
       attribution: COINGECKO_ATTRIBUTION,
     };
+  });
+
+  // --- Live CoinGecko Analyst Megafilter Solana Radar ---
+  server.get("/api/radar", async (_request, reply) => {
+    try {
+      return await getSolanaRadarFeed(coingecko);
+    } catch (err) {
+      return reply.status(502).send({
+        error: err instanceof Error ? err.message : "Failed to load Solana radar feed",
+      });
+    }
   });
 
   // --- Token Investigation & OHLCV Proxy ---

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { TelegramMiniAppInit } from "@/components/TelegramMiniAppInit";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,6 +33,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen bg-[#F8F7F4] text-[#141518] antialiased selection:bg-[#0F5C4D]/15 selection:text-[#0F5C4D]">
+        <Script
+          src="https://telegram.org/js/telegram-web-app.js"
+          strategy="afterInteractive"
+        />
+        <TelegramMiniAppInit />
         <Providers>{children}</Providers>
       </body>
     </html>

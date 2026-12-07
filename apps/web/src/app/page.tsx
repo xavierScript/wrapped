@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { CapabilityShowcase } from "@/components/CapabilityShowcase";
+import { SolanaRadar } from "@/components/SolanaRadar";
 import { useBotHealth } from "@/hooks/useBotHealth";
 
 const POPULAR_TOKENS = [
@@ -230,6 +231,9 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* 1.5 Live CoinGecko Megafilter Solana Radar */}
+        <SolanaRadar />
 
         {/* 2. Interactive 6-Capability Walkthrough */}
         <CapabilityShowcase />

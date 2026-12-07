@@ -334,7 +334,11 @@ export function formatWalletWrappedCard(digest: WalletWrappedDigest): string {
   return lines.join("\n");
 }
 
-export function buildTokenKeyboard(address: string, webAppUrl: string): InlineKeyboard {
+export function buildTokenKeyboard(
+  address: string,
+  webAppUrl: string,
+  isPrivateChat = false,
+): InlineKeyboard {
   const kb = new InlineKeyboard()
     .text("🔍 Deep Dive", `deep:${address}`)
     .text("⚖️ vs SOL", `cmp:${address}`)
@@ -344,9 +348,15 @@ export function buildTokenKeyboard(address: string, webAppUrl: string): InlineKe
     .row()
     .text("🖼 Share Card", `card:${address}`);
 
-  // Telegram rejects http://localhost URLs on inline keyboard buttons; attach URL button only on HTTPS
+  // Telegram supports native Mini App `web_app` inline buttons in private chats,
+  // while groups require standard HTTPS `url` buttons.
   if (webAppUrl.startsWith("https://")) {
-    kb.url("🌐 Open Dossier", `${webAppUrl.replace(/\/$/, "")}/token/${address}`);
+    const targetUrl = `${webAppUrl.replace(/\/$/, "")}/token/${address}`;
+    if (isPrivateChat) {
+      kb.webApp("🌐 Open Dossier", targetUrl);
+    } else {
+      kb.url("🌐 Open Dossier", targetUrl);
+    }
   }
 
   return kb;

@@ -136,8 +136,24 @@ export interface OnchainPoolsResponse {
     attributes: OnchainPoolAttributes;
     relationships?: {
       dex?: { data?: { id: string; type: string } };
+      base_token?: { data?: { id: string; type: string } };
+      quote_token?: { data?: { id: string; type: string } };
     };
   }>;
+  included?: Array<{
+    id: string;
+    type: string;
+    attributes: Record<string, unknown>;
+  }>;
+}
+
+export interface MegafilterPoolsOptions {
+  networks?: string;
+  sort?: string;
+  reserveUsdMin?: number;
+  h24VolumeUsdMin?: number;
+  poolCreatedHourMax?: number;
+  page?: number;
 }
 
 export interface OnchainTopHoldersResponse {
@@ -299,6 +315,24 @@ export class CoinGeckoClient {
       query,
       network: "solana",
       page,
+    });
+  }
+
+  /**
+   * CoinGecko Analyst-exclusive /onchain/pools/megafilter endpoint.
+   * Screens live Solana pools by liquidity, 24h volume, and pool age.
+   */
+  async getSolanaMegafilterPools(
+    options: MegafilterPoolsOptions = {},
+  ): Promise<OnchainPoolsResponse> {
+    return this.request("/onchain/pools/megafilter", {
+      networks: options.networks ?? "solana",
+      include: "base_token,dex",
+      sort: options.sort ?? "h24_volume_usd_desc",
+      reserve_usd_min: options.reserveUsdMin,
+      h24_volume_usd_min: options.h24VolumeUsdMin,
+      pool_created_hour_max: options.poolCreatedHourMax,
+      page: options.page ?? 1,
     });
   }
 
