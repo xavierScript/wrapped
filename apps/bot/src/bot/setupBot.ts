@@ -30,6 +30,7 @@ import {
   formatComparisonCard,
   formatInvestigationCard,
   formatWalletCard,
+  markdownToTelegramHtml,
 } from "../formatters/telegram.js";
 
 export interface BotDeps {
@@ -708,7 +709,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
       await ctx.api.editMessageText(
         ctx.chat.id,
         statusMsg.message_id,
-        `🎙 <i>"${escapeHtml(extracted.transcript)}"</i>\n\n${escapeHtml(qa.answer)}${extraSwapLine}\n\n${attributionFooter()}`,
+        `🎙 <i>"${escapeHtml(extracted.transcript)}"</i>\n\n${markdownToTelegramHtml(qa.answer)}${extraSwapLine}\n\n${attributionFooter()}`,
         { parse_mode: "HTML", link_preview_options: { is_disabled: true } },
       );
     } catch (err) {
@@ -916,7 +917,7 @@ export function createWrappedBot(deps: BotDeps): Bot {
           ? `\n\n<i><a href="${COINGECKO_ATTRIBUTION.url}">${COINGECKO_ATTRIBUTION.label}</a></i>`
           : "";
 
-      await ctx.reply(`${escapeHtml(qa.answer)}${extraSwapLine}${footer}`, {
+      await ctx.reply(`${markdownToTelegramHtml(qa.answer)}${extraSwapLine}${footer}`, {
         parse_mode: "HTML",
         reply_parameters: isPrivateChat ? undefined : { message_id: ctx.message.message_id },
         link_preview_options: { is_disabled: true },

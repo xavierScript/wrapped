@@ -17,6 +17,54 @@ export function escapeHtml(input: string): string {
     .replace(/"/g, "&quot;");
 }
 
+/**
+ * Safely converts LLM Markdown (**bold**, *italic*, `code`, headings, bullets)
+ * into valid Telegram HTML without allowing raw HTML injection.
+ */
+export function markdownToTelegramHtml(input: string): string {
+  // 1. Escape raw HTML first so untrusted text can never break Telegram's HTML parser
+  let out = escapeHtml(input.trim());
+
+  // 2. Extract fenced code blocks first so their contents aren't transformed
+  const codeBlocks: string[] = [];
+  out = out.replace(/```[a-zA-Z0-9_-]*\n?([\s\S]*?)```/g, (_m, code: string) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push(`<pre>${code.trim()}</pre>`);
+    return `%%CODEBLOCK_${idx}%%`;
+  });
+
+  // 3. Extract inline `code` spans
+  const inlineCodes: string[] = [];
+  out = out.replace(/`([^`\n]+)`/g, (_m, code: string) => {
+    const idx = inlineCodes.length;
+    inlineCodes.push(`<code>${code}</code>`);
+    return `%%INLINECODE_${idx}%%`;
+  });
+
+  // 4. Convert headings (### Heading -> <b>Heading</b>)
+  out = out.replace(/^#{1,6}\s+(.+)$/gm, "<b>$1</b>");
+
+  // 5. Convert bold (**text** and __text__) -> <b>text</b>
+  out = out.replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>");
+  out = out.replace(/__([^_\n]+?)__/g, "<b>$1</b>");
+
+  // 6. Convert single-asterisk italic (*text*) when not a list bullet
+  out = out.replace(/(^|[^\w*])\*([^*\n]+?)\*(?!\*)/g, "$1<i>$2</i>");
+
+  // 7. Convert nested and top-level markdown list bullets (- item / * item)
+  out = out.replace(/^[ \t]{2,}[-*]\s+/gm, "  ◦ ");
+  out = out.replace(/^[-*]\s+/gm, "• ");
+
+  // 8. Strip any stray unmatched double asterisks
+  out = out.replace(/\*\*/g, "");
+
+  // 9. Restore inline code and code blocks
+  out = out.replace(/%%INLINECODE_(\d+)%%/g, (_m, i: string) => inlineCodes[Number(i)] ?? "");
+  out = out.replace(/%%CODEBLOCK_(\d+)%%/g, (_m, i: string) => codeBlocks[Number(i)] ?? "");
+
+  return out;
+}
+
 function formatUsd(val: number | null): string {
   if (val === null) return "N/A";
   const abs = Math.abs(val);
@@ -93,10 +141,10 @@ export function formatInvestigationCard(
     }`,
     "",
     `💬 <b>Summary</b>`,
-    escapeHtml(report.plainEnglishSummary),
+    markdownToTelegramHtml(report.plainEnglishSummary),
     "",
     `🧐 <b>Skeptic Check</b>`,
-    escapeHtml(report.skepticVerdict),
+    markdownToTelegramHtml(report.skepticVerdict),
   ];
 
   if (skeptic.redFlags.length > 0) {
@@ -156,7 +204,7 @@ export function formatComparisonCard(report: TokenComparisonReport): string {
     `• Price: ${priceB} (${formatPct(tokenB.market.priceChange24hPct)} 24h) · Liq: ${formatUsd(tokenB.liquidity.totalLiquidityUsd)} · Top 10: ${tokenB.security.top10HolderPct !== null ? `${tokenB.security.top10HolderPct.toFixed(1)}%` : "N/A"}`,
     "",
     `💬 <b>Takeaway</b>`,
-    escapeHtml(report.plainEnglishComparison),
+    markdownToTelegramHtml(report.plainEnglishComparison),
     "",
     attributionFooter(),
   ];

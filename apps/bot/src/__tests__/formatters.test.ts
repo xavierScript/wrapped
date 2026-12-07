@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, formatInvestigationCard } from "../formatters/telegram.js";
+import {
+  escapeHtml,
+  formatInvestigationCard,
+  markdownToTelegramHtml,
+} from "../formatters/telegram.js";
 
 describe("Telegram HTML formatter", () => {
   it("escapes unsafe HTML characters in untrusted token metadata", () => {
@@ -70,5 +74,24 @@ describe("Telegram HTML formatter", () => {
     expect(html).toContain("Jupiter &lt;Test&gt;");
     expect(html).toContain("🟢 LOW RISK");
     expect(html).toContain("Data by CoinGecko");
+  });
+
+  it("converts LLM markdown bold, nested bullets, headings, and inline code into clean Telegram HTML", () => {
+    const md = [
+      "### Liquidity Comparison",
+      "- **Jupiter (JUP)**:",
+      "  - Total Liquidity: **$3,073,287**",
+      "  - Symbol: `JUP` & <safe>",
+      "",
+      "**Conclusion**: Jupiter is *more liquid* than Bonk.",
+    ].join("\n");
+
+    const html = markdownToTelegramHtml(md);
+    expect(html).not.toContain("**");
+    expect(html).toContain("<b>Liquidity Comparison</b>");
+    expect(html).toContain("• <b>Jupiter (JUP)</b>:");
+    expect(html).toContain("  ◦ Total Liquidity: <b>$3,073,287</b>");
+    expect(html).toContain("<code>JUP</code> &amp; &lt;safe&gt;");
+    expect(html).toContain("<b>Conclusion</b>: Jupiter is <i>more liquid</i> than Bonk.");
   });
 });
