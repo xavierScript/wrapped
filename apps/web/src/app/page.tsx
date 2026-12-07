@@ -81,11 +81,10 @@ export default function HomePage() {
               Check before you buy. Swap and pay safely on Solana.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#575A63]">
-              Use <strong>Wrapped in Telegram</strong> to check tokens by address, voice note, or
-              chart screenshot — with group memory, live liquidity alerts, and weekly{" "}
-              <code className="font-mono text-xs">/wrapped</code> cards. Use{" "}
-              <strong>Wrapped on the web</strong> for full charts, live $100 exit tests, wallet PnL,
-              multi-currency payment links, and safe wallet swaps.
+              Whether a friend drops a token in chat or you need to split a bill in local currency,
+              Wrapped gives you straight answers without trading jargon — live in{" "}
+              <strong>Telegram</strong> and here on the <strong>web</strong>, always from your own
+              wallet.
             </p>
 
             {/* Elevated Address Search Bar */}

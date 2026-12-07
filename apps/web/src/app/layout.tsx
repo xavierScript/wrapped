@@ -20,9 +20,33 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Wrapped — Ask, check, and act on Solana without leaving your chat",
+  metadataBase: new URL("https://usewrapped.vercel.app"),
+  title: "Wrapped — Check before you buy. Swap and pay safely on Solana.",
   description:
-    "Paste a token address, send a voice note, or share a chart screenshot in Telegram or on the web. Check live Solana data, track group memory and liquidity alerts, and swap safely with your own wallet.",
+    "Whether a friend drops a token in chat or you need to split a bill in local currency, Wrapped gives you straight answers without trading jargon — live in Telegram and on the web.",
+  openGraph: {
+    title: "Wrapped — Check before you buy. Swap and pay safely on Solana.",
+    description:
+      "Plain-English Solana token checks, live $100 exit tests, multi-currency /pay links, and weekly /wrapped cards — live in Telegram and on the web.",
+    url: "https://usewrapped.vercel.app",
+    siteName: "Wrapped",
+    type: "website",
+    images: [
+      {
+        url: "/og-banner.png",
+        width: 1500,
+        height: 500,
+        alt: "Wrapped — Check before you buy. Swap and pay safely on Solana.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wrapped — Check before you buy. Swap and pay safely on Solana.",
+    description:
+      "Whether a friend drops a token in chat or you need to split a bill in local currency, Wrapped gives you straight answers without trading jargon — live in Telegram and on the web.",
+    images: ["/og-banner.png"],
+  },
 };
 
 export default function RootLayout({
