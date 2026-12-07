@@ -96,9 +96,9 @@ export interface OnchainTokenInfoResponse {
           rest?: string | null;
         };
       };
-      mint_authority?: string | null;
-      freeze_authority?: string | null;
-      is_honeypot?: boolean | null;
+      mint_authority?: string | boolean | null;
+      freeze_authority?: string | boolean | null;
+      is_honeypot?: boolean | string | null;
       launchpad_details?: Record<string, unknown> | null;
     };
   };
@@ -150,6 +150,7 @@ export interface OnchainPoolsResponse {
 export interface MegafilterPoolsOptions {
   networks?: string;
   sort?: string;
+  checks?: string;
   reserveUsdMin?: number;
   h24VolumeUsdMin?: number;
   poolCreatedHourMax?: number;
@@ -329,6 +330,7 @@ export class CoinGeckoClient {
       networks: options.networks ?? "solana",
       include: "base_token,dex",
       sort: options.sort ?? "h24_volume_usd_desc",
+      checks: options.checks,
       reserve_usd_min: options.reserveUsdMin,
       h24_volume_usd_min: options.h24VolumeUsdMin,
       pool_created_hour_max: options.poolCreatedHourMax,
@@ -366,12 +368,16 @@ export class CoinGeckoClient {
     );
   }
 
-  async getWalletBalances(address: string): Promise<unknown> {
-    return this.request(`/onchain/wallets/${encodeURIComponent(address)}/balances`);
+  async getWalletBalances(address: string, networks = "solana"): Promise<unknown> {
+    return this.request(`/onchain/wallets/${encodeURIComponent(address)}/balances`, {
+      networks,
+    });
   }
 
-  async getWalletPnl(address: string): Promise<unknown> {
-    return this.request(`/onchain/wallets/${encodeURIComponent(address)}/pnl`);
+  async getWalletPnl(address: string, networks = "solana"): Promise<unknown> {
+    return this.request(`/onchain/wallets/${encodeURIComponent(address)}/pnl`, {
+      networks,
+    });
   }
 
   async getSolanaWalletTrades(address: string): Promise<unknown> {

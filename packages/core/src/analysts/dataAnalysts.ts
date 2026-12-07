@@ -19,14 +19,39 @@ function toNumber(val: string | number | null | undefined): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function parseAuthorityFlag(authority: string | null | undefined): boolean | null {
+export function parseAuthorityFlag(
+  authority: string | boolean | null | undefined,
+): boolean | null {
   if (authority === undefined) return null;
-  if (authority === null) return false;
+  if (authority === null || authority === false) return false;
+  if (authority === true) return true;
   const normalized = authority.trim().toLowerCase();
-  if (!normalized || normalized === "none" || normalized === "null" || normalized === "revoked") {
+  if (!normalized || normalized === "unknown" || normalized === "n/a") {
+    return null;
+  }
+  if (
+    normalized === "none" ||
+    normalized === "null" ||
+    normalized === "revoked" ||
+    normalized === "no" ||
+    normalized === "false" ||
+    normalized === "disabled" ||
+    normalized === "0"
+  ) {
     return false;
   }
   return true;
+}
+
+export function parseHoneypotFlag(value: boolean | string | null | undefined): boolean | null {
+  if (value === true) return true;
+  if (value === false) return false;
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "yes" || normalized === "true" || normalized === "1") return true;
+    if (normalized === "no" || normalized === "false" || normalized === "0") return false;
+  }
+  return null;
 }
 
 export interface RawAnalystBundle {
@@ -210,7 +235,7 @@ export async function runParallelDataAnalysts(
     gtScore: toNumber(infoAttr?.gt_score),
     mintAuthorityActive: parseAuthorityFlag(infoAttr?.mint_authority),
     freezeAuthorityActive: parseAuthorityFlag(infoAttr?.freeze_authority),
-    isHoneypot: infoAttr?.is_honeypot ?? null,
+    isHoneypot: parseHoneypotFlag(infoAttr?.is_honeypot),
     holderCount: infoAttr?.holders?.count ?? null,
     top10HolderPct: top10FromInfo ?? top10FromHolders,
     topHolders,

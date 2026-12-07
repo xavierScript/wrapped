@@ -71,6 +71,10 @@ function extractRadarTokens(
     const symbol = String(
       tokenMeta?.symbol ?? poolAttr.name.split("/")[0]?.trim() ?? "TOKEN",
     ).toUpperCase();
+    // Skip homoglyph / non-ASCII spoof tickers (e.g. Cyrillic/Cherokee fake USDT) in Active Pools
+    if (mode === "active" && !/^[\x20-\x7E]+$/.test(symbol)) {
+      continue;
+    }
     const name = String(tokenMeta?.name ?? symbol);
     const imageUrl = typeof tokenMeta?.image_url === "string" ? tokenMeta.image_url : null;
 
@@ -133,6 +137,7 @@ export async function getSolanaRadarFeed(
     coingecko.getSolanaMegafilterPools({
       reserveUsdMin: 100_000,
       h24VolumeUsdMin: 50_000,
+      checks: "on_coingecko,good_gt_score",
       sort: "h24_volume_usd_desc",
     }),
     coingecko.getSolanaMegafilterPools({

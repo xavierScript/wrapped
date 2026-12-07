@@ -27,6 +27,19 @@ export function evaluateSkepticRisk(input: {
   const positives: string[] = [];
   let riskScore = 15; // Baseline crypto volatility risk
 
+  // Established CoinGecko-listed CEX+DEX blue chips (e.g. JUP, BONK, RAY)
+  // commonly hold large unlabeled DAO/vesting/CEX cold vaults and trade mostly
+  // on centralized venues, so raw micro-cap meme-coin penalties should be calibrated.
+  const isEstablishedBlueChip = Boolean(
+    market.coingeckoCoinId &&
+      (market.marketCapUsd ?? 0) >= 50_000_000 &&
+      (liquidity.totalLiquidityUsd ?? 0) >= 500_000 &&
+      (liquidity.topPoolAgeHours ?? 0) >= 24 * 30 &&
+      (security.holderCount === null || security.holderCount >= 25_000) &&
+      exitTest?.status !== "EXIT_TRAP" &&
+      security.isHoneypot !== true,
+  );
+
   // --- Security / Authority Checks ---
   if (security.isHoneypot === true) {
     riskScore += 60;
@@ -130,7 +143,8 @@ export function evaluateSkepticRisk(input: {
     liquidity.liquidityToFdvRatio !== null &&
     market.fdvUsd !== null &&
     market.fdvUsd > 1_000_000 &&
-    liquidity.liquidityToFdvRatio < 0.01
+    liquidity.liquidityToFdvRatio < 0.01 &&
+    (liquidity.totalLiquidityUsd ?? 0) < 1_000_000
   ) {
     riskScore += 15;
     redFlags.push({
@@ -143,19 +157,37 @@ export function evaluateSkepticRisk(input: {
   // --- Holder Concentration Checks ---
   if (security.top10HolderPct !== null) {
     if (security.top10HolderPct >= 60) {
-      riskScore += 30;
-      redFlags.push({
-        severity: "critical",
-        category: "holders",
-        message: `Top 10 holders control ${security.top10HolderPct.toFixed(1)}% of supply — high dump concentration risk.`,
-      });
+      if (isEstablishedBlueChip) {
+        riskScore += 10;
+        redFlags.push({
+          severity: "info",
+          category: "holders",
+          message: `Top 10 addresses hold ${security.top10HolderPct.toFixed(1)}% of supply (for major tokens this often includes DAO treasuries, vesting vaults, or unlabeled exchange cold wallets).`,
+        });
+      } else {
+        riskScore += 30;
+        redFlags.push({
+          severity: "critical",
+          category: "holders",
+          message: `Top 10 holders control ${security.top10HolderPct.toFixed(1)}% of supply — high dump concentration risk.`,
+        });
+      }
     } else if (security.top10HolderPct >= 35) {
-      riskScore += 15;
-      redFlags.push({
-        severity: "warning",
-        category: "holders",
-        message: `Top 10 holders own ${security.top10HolderPct.toFixed(1)}% of supply.`,
-      });
+      if (isEstablishedBlueChip) {
+        riskScore += 5;
+        redFlags.push({
+          severity: "info",
+          category: "holders",
+          message: `Top 10 addresses own ${security.top10HolderPct.toFixed(1)}% of supply.`,
+        });
+      } else {
+        riskScore += 15;
+        redFlags.push({
+          severity: "warning",
+          category: "holders",
+          message: `Top 10 holders own ${security.top10HolderPct.toFixed(1)}% of supply.`,
+        });
+      }
     } else {
       positives.push(
         `Broadly distributed supply (top 10 hold ${security.top10HolderPct.toFixed(1)}%).`,
@@ -187,6 +219,11 @@ export function evaluateSkepticRisk(input: {
 
   if (market.coingeckoCoinId) {
     positives.push("Listed and tracked on CoinGecko.");
+  }
+
+  if (isEstablishedBlueChip) {
+    riskScore -= 5;
+    positives.push("Established CoinGecko-listed token with deep liquidity and wide holder base.");
   }
 
   // --- Live Jupiter Round-Trip Exit Test ---
@@ -227,19 +264,37 @@ export function evaluateSkepticRisk(input: {
   // --- Whale-vs-Pool Shock Check ---
   if (whaleShock) {
     if (whaleShock.severity === "CRITICAL") {
-      riskScore += 20;
-      redFlags.push({
-        severity: "critical",
-        category: "holders",
-        message: whaleShock.summary,
-      });
+      if (isEstablishedBlueChip) {
+        riskScore += 5;
+        redFlags.push({
+          severity: "info",
+          category: "holders",
+          message: `${whaleShock.summary} On major CEX-traded tokens, large unlabeled wallets may be exchange cold storage or protocol treasuries.`,
+        });
+      } else {
+        riskScore += 20;
+        redFlags.push({
+          severity: "critical",
+          category: "holders",
+          message: whaleShock.summary,
+        });
+      }
     } else if (whaleShock.severity === "WARNING") {
-      riskScore += 10;
-      redFlags.push({
-        severity: "warning",
-        category: "holders",
-        message: whaleShock.summary,
-      });
+      if (isEstablishedBlueChip) {
+        riskScore += 3;
+        redFlags.push({
+          severity: "info",
+          category: "holders",
+          message: whaleShock.summary,
+        });
+      } else {
+        riskScore += 10;
+        redFlags.push({
+          severity: "warning",
+          category: "holders",
+          message: whaleShock.summary,
+        });
+      }
     }
   }
 

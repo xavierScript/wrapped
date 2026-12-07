@@ -131,6 +131,24 @@ export async function analyzeSolanaWallet(
         ? realizedPnlUsd + unrealizedPnlUsd
         : null);
     winRatePct = asNumber(summary?.win_rate) ?? asNumber(summary?.win_rate_percentage);
+    if (winRatePct === null && Array.isArray(attrs?.token_stats) && attrs.token_stats.length > 0) {
+      let profitable = 0;
+      let counted = 0;
+      for (const stat of attrs.token_stats) {
+        const rec = asRecord(stat);
+        if (!rec) continue;
+        const r = asNumber(rec.realized_pnl_usd) ?? 0;
+        const u = asNumber(rec.unrealized_pnl_usd) ?? 0;
+        const net = r + u;
+        if (net !== 0) {
+          counted += 1;
+          if (net > 0) profitable += 1;
+        }
+      }
+      if (counted > 0) {
+        winRatePct = Number(((profitable / counted) * 100).toFixed(1));
+      }
+    }
   } else {
     dataNotes.push("Wallet PnL metrics were unavailable for this address.");
   }
