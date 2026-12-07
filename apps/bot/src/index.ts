@@ -25,10 +25,17 @@ async function main() {
     tier: env.COINGECKO_API_TIER,
   });
 
+  const fallbackModels = env.OPENROUTER_FALLBACK_MODELS
+    ? env.OPENROUTER_FALLBACK_MODELS.split(",")
+        .map((m) => m.trim())
+        .filter(Boolean)
+    : undefined;
+
   const llm = new OpenRouterProvider({
     apiKey: env.OPENROUTER_API_KEY,
     defaultModel: env.OPENROUTER_MODEL,
     deepModel: env.OPENROUTER_DEEP_MODEL,
+    fallbackModels,
     siteUrl: env.OPENROUTER_SITE_URL,
     appName: env.OPENROUTER_APP_NAME,
   });

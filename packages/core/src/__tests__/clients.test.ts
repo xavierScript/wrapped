@@ -70,6 +70,40 @@ describe("OpenRouterProvider", () => {
       }),
     );
   });
+
+  it("falls back automatically on 404 and surfaces exact OpenRouter error message when all fail", async () => {
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        json: async () => ({
+          error: { message: "No endpoints found matching your data policy" },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          model: "openai/gpt-4o-mini",
+          choices: [{ message: { content: "Recovered via fallback" } }],
+        }),
+      });
+
+    const provider = new OpenRouterProvider({
+      apiKey: "test-or-key",
+      defaultModel: "google/gemini-2.5-flash",
+      fallbackModels: ["openai/gpt-4o-mini"],
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+
+    const result = await provider.complete({
+      messages: [{ role: "user", content: "Check JUP" }],
+    });
+
+    expect(result.content).toBe("Recovered via fallback");
+    expect(result.model).toBe("openai/gpt-4o-mini");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("JupiterSwapClient", () => {

@@ -9,6 +9,7 @@ export const envSchema = z.object({
   OPENROUTER_API_KEY: z.string().min(1, "OPENROUTER_API_KEY is required"),
   OPENROUTER_MODEL: z.string().default("google/gemini-2.5-flash"),
   OPENROUTER_DEEP_MODEL: z.string().default("google/gemini-2.5-flash"),
+  OPENROUTER_FALLBACK_MODELS: z.string().optional(),
   OPENROUTER_SITE_URL: z.string().url().default("http://localhost:3000"),
   OPENROUTER_APP_NAME: z.string().default("Wrapped"),
 
