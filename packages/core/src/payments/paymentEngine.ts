@@ -110,6 +110,7 @@ export interface AnyTokenPaymentQuote {
   router: string | null;
   requestId: string | null;
   transaction: string | null;
+  errorMessage?: string | null;
   solanaPayUri: string;
   attribution: {
     label: string;
@@ -251,6 +252,7 @@ export async function quotePaymentInAnyToken(
     router: order.router ?? "Jupiter Swap V2",
     requestId: order.requestId,
     transaction: order.transaction ?? null,
+    errorMessage: order.errorMessage ?? null,
     solanaPayUri,
     attribution: {
       label: COINGECKO_ATTRIBUTION.label,

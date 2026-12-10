@@ -67,6 +67,7 @@ interface AnyTokenQuote {
   router: string | null;
   requestId: string | null;
   transaction: string | null;
+  errorMessage?: string | null;
   solanaPayUri: string;
 }
 
@@ -221,7 +222,11 @@ export default function PayCheckoutPage() {
 
       const txBase64 = fresh.quote.transaction;
       if (!txBase64 || !fresh.quote.requestId) {
-        throw new Error("Could not build a signable Jupiter swap transaction for this wallet.");
+        throw new Error(
+          fresh.quote.errorMessage
+            ? `Jupiter could not build this swap: ${fresh.quote.errorMessage}`
+            : "Could not build a signable Jupiter swap transaction for this wallet (check that your wallet holds enough balance and the payment is at least ~$0.50).",
+        );
       }
 
       const txBytes = getBase64Encoder().encode(txBase64);
