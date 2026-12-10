@@ -84,4 +84,55 @@ describe("Multi-currency payment engine (Sprint D)", () => {
       "amount=25.000000",
     );
   });
+
+  it("passes Jupiter V2 receiver param for direct recipient USDC settlement when taker differs from recipient", async () => {
+    const coingecko = {
+      getSimplePrices: vi.fn().mockResolvedValue({ solana: { usd: 150 } }),
+    } as unknown as CoinGeckoClient;
+
+    const getOrder = vi.fn().mockResolvedValue({
+      requestId: "pay-req-receiver",
+      inputMint: WELL_KNOWN_SOLANA_MINTS.SOL,
+      outputMint: WELL_KNOWN_SOLANA_MINTS.USDC,
+      inAmount: "100000000",
+      outAmount: "15000000",
+      router: "Metis",
+    });
+    const jupiter = { getOrder } as unknown as JupiterSwapClient;
+
+    await quotePaymentInAnyToken(
+      {
+        payTokenMint: WELL_KNOWN_SOLANA_MINTS.SOL,
+        targetUsdcAmount: 15,
+        recipientWallet: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
+        takerWallet: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      },
+      { coingecko, jupiter },
+    );
+
+    expect(getOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        taker: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        receiver: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
+      }),
+    );
+
+    // If payer and recipient are identical, receiver must be omitted
+    await quotePaymentInAnyToken(
+      {
+        payTokenMint: WELL_KNOWN_SOLANA_MINTS.SOL,
+        targetUsdcAmount: 15,
+        recipientWallet: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
+        takerWallet: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
+      },
+      { coingecko, jupiter },
+    );
+
+    expect(getOrder).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        taker: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
+        receiver: undefined,
+      }),
+    );
+  });
 });

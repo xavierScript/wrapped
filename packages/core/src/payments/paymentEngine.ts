@@ -223,6 +223,12 @@ export async function quotePaymentInAnyToken(
     outputMint: WELL_KNOWN_SOLANA_MINTS.USDC,
     amount: payAmountAtomic,
     taker: params.takerWallet,
+    // Route swapped USDC directly to the recipient's wallet ATA in one atomic transaction
+    // whenever the payer is a different wallet from the recipient.
+    receiver:
+      params.takerWallet && params.recipientWallet !== params.takerWallet
+        ? params.recipientWallet
+        : undefined,
   });
 
   const estimatedUsdcOutput = Number((Number(order.outAmount) / 1_000_000).toFixed(4));

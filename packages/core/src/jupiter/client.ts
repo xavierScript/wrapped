@@ -20,6 +20,7 @@ export interface JupiterOrderRequest {
   outputMint: string;
   amount: string; // atomic units (lamports / smallest token unit)
   taker?: string; // user's Solana public key; omit for preview quote only
+  receiver?: string; // optional distinct Solana wallet to receive output tokens (must differ from taker)
 }
 
 export interface JupiterOrderResponse {
@@ -95,6 +96,9 @@ export class JupiterSwapClient {
     url.searchParams.set("amount", params.amount);
     if (params.taker) {
       url.searchParams.set("taker", params.taker);
+      if (params.receiver && params.receiver !== params.taker) {
+        url.searchParams.set("receiver", params.receiver);
+      }
     }
 
     const response = await this.fetchImpl(url.toString(), {
