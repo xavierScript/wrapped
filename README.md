@@ -95,18 +95,71 @@ Wrapped is deployed and tested end-to-end on **Solana Mainnet** (including real 
 
 ## Why Wrapped Stands Out for Everyday Consumers
 
-1. **Live `$100` Round-Trip Exit Test & Whale-vs-Pool Depth:**  
-   CoinGecko's docs note `no_honeypot` is unavailable on Solana, and seeing *"$38K liquidity"* doesn't tell someone new to crypto if they can actually sell. Wrapped tests buying `$100` and selling it right back via Jupiter Swap V2 (priced via CoinGecko), showing how much you'd get back (`~$99.92` on JUP) — automatically flagging exit traps and warning if the top holder owns more than the whole liquidity pool.
-2. **Multi-Currency "Pay with Any Token" (`/pay` + Solana Pay):**  
-   Merchants and friends price requests in local fiat (`EUR`, `GBP`, `NGN`, `USD`, `CAD`, `AUD`, `MYR`, `PHP`) using live CoinGecko exchange rates. Payers settle using `SOL`, `USDC`, `JUP`, `BONK`, or `WIF` after Wrapped checks pool liquidity and quotes the USDC conversion — with a **`$0` Simulation** button and 1-tap **Send in Telegram**.
-3. **Backtested `/wrapped` Weekly Group & Wallet Digest:**  
-   Every group check is remembered privately per chat (`chat_id` isolated). Running `/wrapped` backtests the past 7 days of group token checks against live CoinGecko prices — quantifying **Rugs Dodged** (high-risk warnings that later dropped `≥30%`) and **Top Group Call** — and posts a shareable `1200×630` PNG card right into chat.
-4. **Multimodal Voice Notes & Screenshot Verification:**  
-   Forward a chart screenshot or record a 5-second Telegram voice note (*"Compare JUP and BONK liquidity"*). Wrapped transcribes audio or identifies the token via OpenRouter (with automatic model fallback) and **always fetches fresh numbers from CoinGecko Pro** — never trusting unverified figures inside an image.
-5. **Bidirectional Telegram ↔ Web + Native Mini App:**  
-   Every Telegram reply opens Wrapped's Warm Paper UI natively inside Telegram's Mini App in DMs (or web URL in groups). Every web Safety Report includes a 1-tap **Watch in Telegram** deep link (`?start=watch_<mint>`) that subscribes your chat to real-time WebSocket liquidity alerts.
-6. **Proactive CoinGecko WebSocket (`G1`) Alerts:**  
-   `/watch <token>` streams real-time Solana price and liquidity reserves over `wss://stream.coingecko.com/v1`, notifying chats automatically on `≥15%` liquidity drops or `±10%` price swings.
+Most people don't want to study liquidity pools, compare wallet distributions or move between five different dashboards just to make a crypto decision. They want to understand what they're looking at, know what could go wrong and have a straightforward way to act.
+
+That's what we built Wrapped around.
+
+### 1. A $100 Exit Check, Not Just Another Liquidity Number
+
+Seeing `$38K` in liquidity doesn't necessarily tell you whether you can sell your tokens without taking a significant loss. And on Solana, where CoinGecko's `no_honeypot` check isn't available, users need other ways to assess whether a token is practically sellable.
+
+Wrapped uses Jupiter Swap V2 to compare the quote for buying `$100` worth of a token with the quote for selling it back. The result gives users a dollar-denominated estimate of what they might recover, alongside potential slippage and price impact.
+
+We also compare large holder positions against pool liquidity. If a major wallet holds more than the pool can comfortably absorb, users get a warning.
+
+The goal isn't to declare a token safe. It's to help people ask better questions before buying.
+
+### 2. Pay in Your Currency, Settle with Solana
+
+Crypto payments can feel unnecessarily complicated when the price of something is familiar in naira or euros, but the payment itself happens in SOL or USDC.
+
+With `/pay`, users can create payment requests in NGN, EUR, GBP, USD, CAD, AUD, MYR and PHP using live CoinGecko exchange rates.
+
+The person paying can choose from supported Solana assets, including SOL, USDC, JUP, BONK and WIF. For non-USDC payments, Wrapped checks the available liquidity and uses Jupiter to quote and compose the conversion into USDC for the recipient.
+
+Users can simulate supported transactions before signing, and payment requests can be shared directly in Telegram.
+
+### 3. Remember What Your Group Was Talking About
+
+Token calls often disappear into busy Telegram conversations. A week later, it's difficult to remember what people discussed, which tokens were worth watching or how those calls performed.
+
+Wrapped keeps group checks isolated by chat, so one community's activity doesn't get mixed up with another's.
+
+Run `/wrapped` to get a weekly recap based on the group's tracked token checks and subsequent CoinGecko price data. The report highlights calls that performed well and high-risk warnings followed by significant price declines. It also generates a shareable `1200 × 630` image card that can be posted directly in the group.
+
+It's a way to look back at the group's decisions rather than relying on memory or the loudest voice in the conversation.
+
+### 4. Talk to Wrapped or Send It a Chart
+
+Not everyone knows how to interpret a chart or what information to look for in a token report.
+
+You can send Wrapped a token address, forward a chart screenshot or record a short Telegram voice note, such as: *"Compare JUP and BONK liquidity."*
+
+Wrapped uses speech and image interpretation to understand what you're asking, identifies the relevant token and retrieves fresh market and onchain information from CoinGecko Pro.
+
+Importantly, numbers shown inside forwarded screenshots aren't treated as verified market data. Wrapped checks the current data before explaining what it finds.
+
+You can ask a question naturally instead of having to know which metric or dashboard to open.
+
+### 5. Telegram and Web Work Together
+
+Wrapped isn't limited to a Telegram bot or a separate website. Both are connected parts of the same experience.
+
+In Telegram DMs, users can open the native Mini App to access Wrapped's interface. In groups, bot responses can direct users to the web experience.
+
+From the web app, users can also open a token's safety report and follow it in Telegram using a deep link. This connects research on the web with ongoing alerts in the chat.
+
+You can start checking a token in one place and continue following it in another.
+
+### 6. Get Alerts Before You Have to Ask Again
+
+Checking a token once doesn't mean its liquidity or price will remain the same.
+
+With `/watch`, users can subscribe to updates for a token in Telegram. Wrapped uses CoinGecko WebSocket G1 to monitor live Solana token prices and liquidity reserves, sending notifications when configured thresholds are crossed.
+
+Our current alert thresholds include price movements of approximately `±10%` and liquidity drops of `15%` or more.
+
+Instead of repeatedly opening a chart to see whether something has changed, users can have Wrapped keep an eye on it.
 
 ---
 
