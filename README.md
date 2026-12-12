@@ -17,7 +17,7 @@
 
 ---
 
-## The Consumer Problem & One Connected Flow
+## The Consumer Problem
 
 A friend drops a Solana token address in your Telegram group. You open four tabs to check liquidity, holders, and sell pressure — and seeing *"$38K liquidity"* still doesn't tell you if you can actually exit, or whether the top wallet owns more than the whole pool.
 
