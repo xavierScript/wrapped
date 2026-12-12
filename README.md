@@ -4,13 +4,14 @@
 
 [![Live Web App](https://img.shields.io/badge/Web_App-usewrapped.vercel.app-0F5C4D?style=flat-square)](https://usewrapped.vercel.app)
 [![Telegram Bot](https://img.shields.io/badge/Telegram_Bot-@wrapped__long__tail__bot-229ED9?style=flat-square)](https://t.me/wrapped_long_tail_bot)
-[![Network](https://img.shields.io/badge/Solana-Mainnet_Live-141518?style=flat-square)](https://usewrapped.vercel.app)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-Watch_on_YouTube-DC2626?style=flat-square)](https://www.youtube.com/watch?v=1gAMCvTFafo)
+[![X / Build in Public](https://img.shields.io/badge/X-@usewrappedapp-141518?style=flat-square)](https://x.com/usewrappedapp)
 [![Data](https://img.shields.io/badge/Data-CoinGecko_Pro_API-8DC63F?style=flat-square)](https://www.coingecko.com/en/api)
 
 > **Hackathon Track:** CoinGecko × Superteam — **Long Tail: Consumer Apps**  
 > **Originality:** Built from scratch during the CoinGecko × Superteam Long Tail Hackathon (December 2026).  
 > **Data Attribution:** All market prices, DEX pools, megafilter discovery, trades, OHLCV candles, security signals, top holders, wallet PnL, and fiat exchange rates are powered by [CoinGecko API](https://www.coingecko.com/en/api).  
-> **Demo Video (≤ 3 min):** _[Add YouTube / Loom / X link before submission]_ · Script in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+> **Demo Video (≤ 3 min):** [Watch Full Live Mainnet Demo on YouTube](https://www.youtube.com/watch?v=1gAMCvTFafo) · Script in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
 
 ---
 
@@ -41,17 +42,25 @@ Everything below is **live on Solana Mainnet** right now — no local setup or w
 | 6 | **Live Telegram Bot + Mini App** | [@wrapped_long_tail_bot](https://t.me/wrapped_long_tail_bot) | Try `/check JUP`, `/compare JUP BONK`, `/pay 25000 NGN <wallet> Dinner`, `/watch JUP`, `/wrapped`, or send a voice note / chart screenshot |
 | 7 | **Solana Action (Blink) + API Health** | [actions.json](https://wrapped-bot-production.up.railway.app/actions.json) · [Health](https://wrapped-bot-production.up.railway.app/health) | Spec-compliant Blink (`https://wrapped-bot-production.up.railway.app/api/actions/swap?outputMint=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`, testable on [dial.to](https://dial.to)) |
 
+### Verified Solana Mainnet Transactions
+
+Wrapped is deployed and tested end-to-end on **Solana Mainnet** (including real local-currency `NGN → SOL → USDC` atomic recipient settlements with automatic Telegram Solscan receipts):
+
+- **Mainnet Settlement Tx 1:** [View on Solscan (`3tohoKyc…eWQ44c`)](https://solscan.io/tx/3tohoKyc5uEUcHTxVHPatQqLHnCwkE5dN7FE5uxsat2FVcyvHYF9AP5RAhSPj8zvLPQdCwgkdiLWdjiPXAeWQ44c)
+- **Mainnet Settlement Tx 2:** [View on Solscan (`4rMHvwNo…yqgZgX`)](https://solscan.io/tx/4rMHvwNo31UxWyJea1DADv3tC3crbMFiMC1yjETtX15aKZzbgLjt8LwVpkGVPidUnqpwBn227mkxBvdaVfyqgZgX)
+- **Build-in-Public Updates:** [@usewrappedapp on X](https://x.com/usewrappedapp)
+
 ---
 
-## Live Previews
+## Live Screenshots & Generated PNG Cards
 
-*Generated live on Solana Mainnet by Wrapped's `/api/card` engine (Warm Paper editorial UI with CoinGecko attribution):*
+| Companion Web App (Warm Paper UI + Connected Phantom Wallet) | Telegram Screenshot Check (Ignored `$1.24M` Hype Chart → Caught `EXTREME RISK` Live) |
+|---|---|
+| ![Wrapped Web App on Solana Mainnet](docs/screenshots/Web-Screenshot.png) | ![Wrapped Telegram Chart Screenshot Verification](docs/screenshots/TG-Screenshot.png) |
 
-| Token Safety Check PNG Card (`$100` Round-Trip Exit Test + Skeptic View) | Wallet Wrapped PNG Card (Live Balances & PnL) |
+| Shareable Token Safety Card (`$100` Round-Trip Exit Test) | Shareable Wallet Wrapped Card (Live Balances & PnL) |
 |---|---|
 | ![Wrapped JUP Safety Check Card](docs/screenshots/token-card-jup.png) | ![Wrapped Solana Wallet Card](docs/screenshots/wallet-card.png) |
-
-> _Tip before final submission: drop 1–2 additional screenshots of the live Web Safety Report and a Telegram group check into `docs/screenshots/` and link them right here._
 
 ---
 
@@ -105,8 +114,8 @@ Visible **CoinGecko attribution** appears on every Telegram card, `1200×630` PN
    Both `/swap/[intentId]` and `/pay/[id]` run live Solana mainnet RPC simulation (`POST /api/swap/simulate`, `POST /api/pay/:id/quote?simulate=true`) so users and judges can verify routes end-to-end with **`$0` SOL**.
 4. **Non-Custodial Signing (`@solana/kit` + `@solana/kit-plugin-wallet` + `@solana/react`):**  
    Desktop users connect via Wallet Standard (Phantom, Solflare, Backpack, Jupiter, OKX). Mobile and Telegram WebView users get 1-tap **Open in Phantom** / **Open in Solflare** deep links directly to the active checkout page. Wrapped never touches private keys.
-5. **Multi-Currency Solana Pay Checkout (`/pay` & `/pay/[id]`):**  
-   Quotes local fiat in USDC, checks paying-token DEX liquidity, and routes via Jupiter V2 or standard Solana Pay USDC URIs (`solana:<recipient>?spl-token=...`).
+5. **Atomic Multi-Currency Solana Pay Checkout (`/pay` & `/pay/[id]`):**  
+   Quotes local fiat in USDC, verifies paying-token DEX liquidity via CoinGecko, and uses **Jupiter Swap V2 with `taker` + `receiver`** to atomically swap the payer's token (`SOL`, `JUP`, `BONK`, `WIF`) into USDC and deposit it directly into the recipient's Solana wallet in one mainnet transaction (posting the Solscan receipt straight back into Telegram), or standard Solana Pay USDC URIs (`solana:<recipient>?spl-token=...`) for direct USDC transfers.
 6. **Solana Actions (Blinks):**  
    Spec-compliant `GET /actions.json` and `GET`/`POST /api/actions/swap` with `X-Action-Version` and `X-Blockchain-Ids` headers returning signable mainnet swap transactions ([actions.ts](apps/bot/src/api/actions.ts)).
 
@@ -191,7 +200,7 @@ pnpm dev:web
 - Solana Action (Blink) Manifest: `http://localhost:3001/actions.json`
 
 ### 4. Verify Automated Tests & Production Build
-Wrapped includes **36 automated unit tests** (`33` in `@wrapped/core` + `3` in `@wrapped/bot`) covering CoinGecko & Jupiter clients, authority/honeypot parsing, blue-chip risk calibration, `$100` exit tests, whale shock, radar spoof filtering, backtested `/wrapped` digests, multi-currency `/pay`, PgBouncer pooling, and Telegram HTML escaping:
+Wrapped includes **37 automated unit tests** (`34` in `@wrapped/core` + `3` in `@wrapped/bot`) covering CoinGecko & Jupiter clients, authority/honeypot parsing, blue-chip risk calibration, `$100` exit tests, whale shock, radar spoof filtering, backtested `/wrapped` digests, multi-currency `/pay` with Jupiter `receiver` settlement, PgBouncer pooling, and Telegram HTML escaping:
 
 ```bash
 pnpm test
@@ -206,3 +215,14 @@ pnpm build
 - **No Fabricated Market Data:** Every price, liquidity reserve, exit-test return, wallet PnL figure, and fiat rate comes deterministically from CoinGecko Pro or Jupiter V2; screenshots and untrusted token metadata are sanitized and never trusted as price sources.
 - **Chat-Scoped Memory:** Investigation snapshots are strictly isolated by `chat_id` and can be paused or wiped anytime via `/memory off` or `/forget`.
 - **Zero Client Secrets:** All API keys stay strictly server-side in `apps/bot`; `.env.example` contains placeholders only.
+
+---
+
+## What's Next (Post-Hackathon Roadmap)
+
+Wrapped is built to keep growing beyond the hackathon as an everyday Solana consumer companion:
+
+- **Pay with Any Arbitrary SPL Token & Merchant Receipts:** Extend `/pay` beyond preset tokens to any liquid Solana mint, plus recurring invoice links and downloadable payment receipts.
+- **Automated Scheduled `/wrapped` Digests:** Weekly opt-in community recaps delivered automatically to Telegram groups with customizable liquidity and risk alert thresholds.
+- **Multi-Chain Portfolio & Tax-Ready Exports:** Leverage CoinGecko's 360+ network coverage for cross-chain wallet history and timestamped cost-basis exports.
+- **Native Mobile & Solana Seeker Support:** Direct Mobile Wallet Adapter / Seeker integration for instant one-tap native signing.
