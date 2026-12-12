@@ -30,7 +30,7 @@ A friend drops a Solana token address in your Telegram group. You open four tabs
 
 ---
 
-## Judge Fast-Track: Test Everything Live in 60 Seconds (`$0` Required)
+## Test Everything Live in 60 Seconds (`$0` Required)
 
 Everything below is **live on Solana Mainnet** right now — no local setup or wallet balance required:
 
