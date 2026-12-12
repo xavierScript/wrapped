@@ -188,18 +188,78 @@ Visible **CoinGecko attribution** appears on every Telegram card, `1200×630` PN
 
 ## How Solana Is Used
 
-1. **Solana Mainnet Intelligence & Screening:** Resolves Solana base58 mints and analyzes SPL authorities, DEX pools, holder PnL, wallet PnL, and fresh Solana launches live on mainnet.
-2. **Jupiter Swap API V2 (`GET /swap/v2/order` + `POST /swap/v2/execute`):**
-   - Powers the live **`$100` Round-Trip Exit Test** (`SOL → Token → SOL`) to detect exit traps and hidden slippage before a user commits funds ([exitTest.ts](packages/core/src/analysts/exitTest.ts)).
-   - Builds fresh signable mainnet swap transactions for `/swap/[intentId]` and `/pay/[id]` ([jupiter/client.ts](packages/core/src/jupiter/client.ts)).
-3. **Zero-Cost Mainnet RPC Simulation (`simulateTransaction`):**  
-   Both `/swap/[intentId]` and `/pay/[id]` run live Solana mainnet RPC simulation (`POST /api/swap/simulate`, `POST /api/pay/:id/quote?simulate=true`) so users and judges can verify routes end-to-end with **`$0` SOL**.
-4. **Non-Custodial Signing (`@solana/kit` + `@solana/kit-plugin-wallet` + `@solana/react`):**  
-   Desktop users connect via Wallet Standard (Phantom, Solflare, Backpack, Jupiter, OKX). Mobile and Telegram WebView users get 1-tap **Open in Phantom** / **Open in Solflare** deep links directly to the active checkout page. Wrapped never touches private keys.
-5. **Atomic Multi-Currency Solana Pay Checkout (`/pay` & `/pay/[id]`):**  
-   Quotes local fiat in USDC, verifies paying-token DEX liquidity via CoinGecko, and uses **Jupiter Swap V2 with `taker` + `receiver`** to atomically swap the payer's token (`SOL`, `JUP`, `BONK`, `WIF`) into USDC and deposit it directly into the recipient's Solana wallet in one mainnet transaction (posting the Solscan receipt straight back into Telegram), or standard Solana Pay USDC URIs (`solana:<recipient>?spl-token=...`) for direct USDC transfers.
-6. **Solana Actions (Blinks):**  
-   Spec-compliant `GET /actions.json` and `GET`/`POST /api/actions/swap` with `X-Action-Version` and `X-Blockchain-Ids` headers returning signable mainnet swap transactions ([actions.ts](apps/bot/src/api/actions.ts)).
+Solana is the foundation of Wrapped's token research, swap and payment flows. We use it to retrieve onchain information, prepare transactions, simulate them before signing and settle payments directly between wallets.
+
+Here's how it fits into the application.
+
+### 1. Token and Wallet Intelligence on Solana Mainnet
+
+Wrapped resolves Solana base58 token addresses and uses live mainnet data to analyse SPL token authorities, DEX liquidity pools, holder distribution, holder PnL and wallet PnL.
+
+This information helps users understand more than a token's current price. They can also look at who holds it, how much liquidity is available and what is happening around its trading activity.
+
+We also use live Solana pool discovery to surface recently launched tokens and active markets.
+
+### 2. Jupiter Swap V2: Checking Exits and Preparing Swaps
+
+Jupiter Swap API V2 powers two important parts of Wrapped.
+
+- **The `$100` round-trip exit check:** Wrapped obtains a SOL-to-token quote and then a token-to-SOL quote to estimate how much a user could recover after buying `$100` worth of a token. This helps expose potential exit difficulties, slippage and price impact before the user commits funds.  
+  Implementation: [exitTest.ts](packages/core/src/analysts/exitTest.ts)
+- **Swap and payment transactions:** When a user wants to proceed, Wrapped requests fresh Jupiter swap transactions for supported swap and payment flows. These transactions are prepared for the user's wallet to review and sign.  
+  Implementation: [jupiter/client.ts](packages/core/src/jupiter/client.ts)
+
+### 3. Simulate Transactions Before Signing
+
+Users shouldn't have to submit a transaction just to find out whether the route is likely to work.
+
+Wrapped uses Solana mainnet RPC's `simulateTransaction` method to simulate supported swap and payment transactions before signing.
+
+This is available through:
+- `POST /api/swap/simulate`
+- `POST /api/pay/:id/quote` (with `simulate: true` in the request body)
+
+The simulation lets users inspect the transaction path without spending SOL on an actual transaction. It is particularly useful when testing the application because judges can explore supported flows without needing to fund a wallet just to run a simulation.
+
+Simulation does not guarantee that a later transaction will succeed, but it provides a useful check before signing.
+
+### 4. Users Keep Control of Their Wallets
+
+Wrapped is non-custodial. We use `@solana/kit`, `@solana/kit-plugin-wallet` and `@solana/react` to support wallet connections and transaction signing.
+
+Desktop users can connect through Wallet Standard-compatible wallets, including Phantom, Solflare, Backpack, Jupiter and OKX.
+
+For mobile users and people accessing Wrapped inside Telegram's WebView, we provide direct hand-offs to Phantom and Solflare through wallet deep links.
+
+In every case, the user approves the transaction through their wallet. Wrapped never handles or stores private keys.
+
+### 5. Multi-Currency Payments with Solana Pay and Jupiter
+
+The `/pay` feature brings local-currency payment requests together with Solana settlement.
+
+A user can create a request in a familiar currency, such as NGN, EUR or USD. Wrapped converts the requested amount into its USDC equivalent using live exchange rates.
+
+The payer can then settle using supported Solana assets.
+
+For non-USDC payments, Wrapped checks available token liquidity and uses Jupiter Swap V2 with the `taker` and `receiver` parameters to compose a transaction that converts the payer's asset into USDC and sends the resulting USDC to the recipient's wallet.
+
+The payer signs the transaction, and the settlement can be inspected on Solscan. Transaction confirmations are also sent back into Telegram.
+
+For direct USDC payments, Wrapped supports standard Solana Pay payment URIs.
+
+### 6. Solana Actions (Blinks)
+
+We also expose swap functionality through Solana Actions, making supported Wrapped swap flows accessible to compatible clients.
+
+Our implementation includes:
+- `GET /actions.json` for the Actions manifest.
+- `GET /api/actions/swap` for the swap action.
+- `POST /api/actions/swap` for transaction preparation.
+
+The endpoints return signable mainnet swap transactions and include the relevant `X-Action-Version` and `X-Blockchain-Ids` headers.  
+Implementation: [actions.ts](apps/bot/src/api/actions.ts)
+
+**In short:** Solana powers the actual activity behind Wrapped. It provides the onchain data users research, the swap routes they evaluate, the wallets they sign with and the transactions through which payments settle.
 
 ---
 
