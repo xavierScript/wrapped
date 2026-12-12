@@ -165,7 +165,17 @@ Instead of repeatedly opening a chart to see whether something has changed, user
 
 ## How CoinGecko API Is Used
 
-Wrapped uses **CoinGecko Pro (Analyst) API** (`https://pro-api.coingecko.com/api/v3/` with `x-cg-pro-api-key`) and **CoinGecko WebSocket (`wss://stream.coingecko.com/v1`)** as its deterministic source of truth. The AI layer never invents or guesses market numbers.
+CoinGecko Pro (Analyst) API and CoinGecko WebSocket (`G1`) are the data backbone of Wrapped. Every price, liquidity reserve, security check, wallet PnL figure and fiat exchange rate comes directly from CoinGecko — the AI layer helps interpret voice notes, screenshots and follow-up questions, but it never invents market numbers or trusts figures printed inside forwarded images.
+
+Here's how CoinGecko data drives each part of the product:
+
+- **Token checks, liquidity and holder concentration:** When someone shares a Solana token address, voice note or chart screenshot, Wrapped queries CoinGecko's onchain token, security info, pools, recent trades and top-holder endpoints in parallel to build a plain-English risk assessment and compare large holder positions against pool depth.
+- **Live Solana discovery and 24-hour charts:** The web app's Solana Radar uses CoinGecko Analyst's `megafilter` endpoint (`checks=on_coingecko,good_gt_score`) alongside ASCII spoof filtering to surface active liquid pools and fresh launches under 48 hours, while hourly OHLCV candles power interactive price charts on every safety report.
+- **Wallet performance and weekly `/wrapped` recaps:** CoinGecko's wallet balances, PnL and trades endpoints power `/wallet` and `/wrapped <wallet>`, and live token prices let `/wrapped` backtest a group's past token checks over 7 days.
+- **Local-currency `/pay` pricing and exit checks:** Live CoinGecko fiat rates convert NGN, EUR, GBP, USD, CAD, AUD, MYR and PHP payment requests into USDC, verify paying-token pool liquidity before swaps, and price SOL accurately for the `$100` round-trip exit check.
+- **Real-time liquidity and price alerts:** `/watch` subscribes chats to CoinGecko WebSocket `G1` (`OnchainSimpleTokenPrice`) so Wrapped can notify groups automatically when liquidity drops `15%` or more or price swings `±10%`.
+
+### Endpoint Reference
 
 | CoinGecko Endpoint | What It Powers in Wrapped | Source File |
 |---|---|---|
@@ -182,7 +192,7 @@ Wrapped uses **CoinGecko Pro (Analyst) API** (`https://pro-api.coingecko.com/api
 | `GET /simple/price` & `GET /onchain/search/pools` | Live `USD/EUR/GBP/NGN/CAD/AUD/MYR/PHP` conversion rates for `/pay`, SOL pricing for the `$100` exit test, and symbol-to-mint resolution | [paymentEngine.ts](packages/core/src/payments/paymentEngine.ts), [exitTest.ts](packages/core/src/analysts/exitTest.ts) |
 | `wss://stream.coingecko.com/v1` (`OnchainSimpleTokenPrice` / `G1`) | Real-time proactive liquidity-drop and price-swing alerts for `/watch` | [coingeckoWatcher.ts](apps/bot/src/watchers/coingeckoWatcher.ts) |
 
-Visible **CoinGecko attribution** appears on every Telegram card, `1200×630` PNG card, Solana Action description, and web page following the [CoinGecko Attribution Guide](https://brand.coingecko.com/resources/attribution-guide).
+Visible **CoinGecko attribution** appears on every Telegram card, `1200 × 630` PNG card, Solana Action description, and web page following the [CoinGecko Attribution Guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ---
 
