@@ -19,14 +19,41 @@
 
 ## The Consumer Problem
 
-A friend drops a Solana token address in your Telegram group. You open four tabs to check liquidity, holders, and sell pressure — and seeing *"$38K liquidity"* still doesn't tell you if you can actually exit, or whether the top wallet owns more than the whole pool.
+Someone drops a Solana token address in your Telegram group. People start sharing charts and talking about the opportunity. You want to check it out, so you open a few dashboards to look at liquidity, holders and recent trades.
 
-**Wrapped** turns that chaos into one plain-English flow across **Telegram** and the **Web**:
+You find a pool with $38K in liquidity. Sounds reasonable, right? But that number alone doesn't tell you how much you'd get back if you tried to sell. You might also discover that one wallet holds more tokens than the entire pool can comfortably absorb.
 
-1. **Check in chat or on the web:** In Telegram (`@wrapped_long_tail_bot`), drop a token address, send a voice note, or forward a chart screenshot — Wrapped ignores numbers in the image and fetches live data from CoinGecko Pro. On the web (`usewrapped.vercel.app`), browse live Solana pools, 24h charts, and wallet PnL.
-2. **See real exitability in dollars:** Wrapped tests buying `$100` of the token and selling it right back on Jupiter V2, showing how much you'd actually get back (e.g., `~$99.92`), and warns you if the #1 non-pool holder owns more than the whole pool.
-3. **Remember & watch automatically:** Wrapped remembers what your group checked before, streams live CoinGecko WebSocket (`G1`) liquidity-drop alerts via `/watch`, and generates backtested weekly `/wrapped` PNG cards showing rugs dodged and top calls.
-4. **Act safely from the same chat:** Open the web app (or Telegram Mini App) to simulate any swap for `$0` and sign directly in Phantom or Solflare — or create a multi-currency `/pay 25000 NGN` link so friends can pay with any Solana token while you settle in USDC.
+This is the gap Wrapped is built to address.
+
+Instead of making users piece together information from different tools, Wrapped brings token research, community tracking and payments into one experience across Telegram and the web.
+
+**Here's what you can do with it:**
+
+1. **Ask about a token the way you normally would.**
+
+   In Telegram, send `@wrapped_long_tail_bot` a token address, a voice note or a screenshot of a chart. Ask a question in plain English. Wrapped fetches fresh market and onchain data from CoinGecko Pro rather than relying on figures embedded in forwarded images.
+
+   On the web, you can explore live Solana pools, view 24-hour charts and check wallet PnL.
+
+2. **Look beyond the liquidity number.**
+
+   A token might show \$38K in liquidity, but what would happen if you tried to exit a \$100 position?
+
+   Wrapped uses Jupiter V2 to compare a $100 buy quote with the corresponding sell-back quote. It shows the estimated amount you'd receive and highlights potential slippage and exit difficulties. It also compares large holder positions against pool liquidity to help identify concentration risks.
+
+3. **Keep track of what happens after the group call.**
+
+   Token discussions move quickly, and it's easy to forget what the group was looking at a few days later. Wrapped keeps track of tokens your group checks, provides `/watch` alerts using CoinGecko's live WebSocket data, and generates weekly `/wrapped` reports showing how tracked calls performed.
+
+4. **Move from checking to paying.**
+
+   When you're ready to act, you can open the web app or Telegram Mini App, simulate supported swaps before signing, and connect Phantom or Solflare to approve transactions yourself.
+
+   You can also create a payment request, such as `/pay 25000 NGN`. The other person can pay using supported Solana tokens, while you receive USDC in your wallet.
+
+The idea is simple: you shouldn't have to jump between several dashboards just to understand a token, keep track of a group discussion or make a payment.
+
+**Wrapped brings those everyday crypto interactions closer to where they already happen: Telegram and the web.**
 
 ---
 
