@@ -1,3 +1,5 @@
+![Wrapped — Check before you buy. Swap and pay safely on Solana.](docs/brand/wrapped%20header.jpeg)
+
 # Wrapped
 
 **Check before you buy. Swap and pay safely on Solana.**
