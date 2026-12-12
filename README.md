@@ -13,7 +13,7 @@
 > **Hackathon Track:** CoinGecko × Superteam — **Long Tail: Consumer Apps**  
 > **Originality:** Built from scratch during the CoinGecko × Superteam Long Tail Hackathon (December 2026).  
 > **Data Attribution:** All market prices, DEX pools, megafilter discovery, trades, OHLCV candles, security signals, top holders, wallet PnL, and fiat exchange rates are powered by [CoinGecko API](https://www.coingecko.com/en/api).  
-> **Demo Video (≤ 3 min):** [Watch Full Demo on YouTube](https://www.youtube.com/watch?v=1gAMCvTFafo)
+> **Demo Video:** [Watch Full Demo on YouTube](https://www.youtube.com/watch?v=1gAMCvTFafo)
 
 ---
 
