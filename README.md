@@ -275,17 +275,7 @@ Implementation: [actions.ts](apps/bot/src/api/actions.ts)
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    TG["Telegram Groups & DMs\n(Mini App · PNG Cards · Voice · /wrapped · /pay)"] --> Bot["apps/bot\n(grammY + Fastify + CG WS G1)"]
-    Web["apps/web\n(Next.js 15 Warm Paper UI + PNG Cards)"] --> Bot
-    Blink["Solana Actions / Blinks"] --> Bot
-    Bot --> Core["packages/core\n(4-Role Analysts · Exit Test · Backtester · Pay Engine)"]
-    Core --> CG["CoinGecko Pro API\n(REST + Megafilter + WebSocket G1)"]
-    Core --> OR["OpenRouter LLM\n(Model-Agnostic / Gemini + Auto-Fallback)"]
-    Core --> Jup["Jupiter Swap API V2\n(/order + /execute)"]
-    Core --> DB["Supabase PostgreSQL\n(Prisma + PgBouncer Safe)"]
-```
+![Wrapped System Architecture](docs/brand/wrapped-architecture.png)
 
 | Package | Responsibility |
 |---|---|
