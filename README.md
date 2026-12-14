@@ -7,13 +7,15 @@
 [![Live Web App](https://img.shields.io/badge/Web_App-usewrapped.vercel.app-0F5C4D?style=flat-square)](https://usewrapped.vercel.app)
 [![Telegram Bot](https://img.shields.io/badge/Telegram_Bot-@wrapped__long__tail__bot-229ED9?style=flat-square)](https://t.me/wrapped_long_tail_bot)
 [![Demo Video](https://img.shields.io/badge/Demo_Video-Watch_on_YouTube-DC2626?style=flat-square)](https://www.youtube.com/watch?v=1gAMCvTFafo)
+[![Builder Article](https://img.shields.io/badge/Article-Read_on_X-0F5C4D?style=flat-square)](https://x.com/xavierScript/status/2132415964033523940?a=zvpWSfGkCuqS0fe_iSM&s=20)
 [![X / Build in Public](https://img.shields.io/badge/X-@usewrappedapp-141518?style=flat-square)](https://x.com/usewrappedapp)
 [![Data](https://img.shields.io/badge/Data-CoinGecko_Pro_API-8DC63F?style=flat-square)](https://www.coingecko.com/en/api)
 
 > **Hackathon Track:** CoinGecko × Superteam — **Long Tail: Consumer Apps**  
 > **Originality:** Built from scratch during the CoinGecko × Superteam Long Tail Hackathon (December 2026).  
 > **Data Attribution:** All market prices, DEX pools, megafilter discovery, trades, OHLCV candles, security signals, top holders, wallet PnL, and fiat exchange rates are powered by [CoinGecko API](https://www.coingecko.com/en/api).  
-> **Demo Video:** [Watch Full Demo on YouTube](https://www.youtube.com/watch?v=1gAMCvTFafo)
+> **Demo Video:** [Watch Full Demo on YouTube](https://www.youtube.com/watch?v=1gAMCvTFafo)  
+> **Builder Article:** [Beyond the Price: Building With CoinGecko's Onchain Data (X Article)](https://x.com/xavierScript/status/2132415964033523940?a=zvpWSfGkCuqS0fe_iSM&s=20)
 
 ---
 
@@ -78,6 +80,7 @@ Wrapped is deployed and tested end-to-end on **Solana Mainnet** (including real 
 - **Mainnet Settlement Tx 1:** [View on Solscan (`3tohoKyc…eWQ44c`)](https://solscan.io/tx/3tohoKyc5uEUcHTxVHPatQqLHnCwkE5dN7FE5uxsat2FVcyvHYF9AP5RAhSPj8zvLPQdCwgkdiLWdjiPXAeWQ44c)
 - **Mainnet Settlement Tx 2:** [View on Solscan (`4rMHvwNo…yqgZgX`)](https://solscan.io/tx/4rMHvwNo31UxWyJea1DADv3tC3crbMFiMC1yjETtX15aKZzbgLjt8LwVpkGVPidUnqpwBn227mkxBvdaVfyqgZgX)
 - **Build-in-Public Updates:** [@usewrappedapp on X](https://x.com/usewrappedapp)
+- **Builder Deep-Dive Article:** [Beyond the Price: Building With CoinGecko's Onchain Data](https://x.com/xavierScript/status/2132415964033523940?a=zvpWSfGkCuqS0fe_iSM&s=20)
 
 ---
 
