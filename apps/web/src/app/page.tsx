@@ -81,10 +81,10 @@ export default function HomePage() {
               Check before you buy. Swap and pay safely on Solana.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#575A63]">
-              Whether a friend drops a token in chat or you need to split a bill in local currency,
-              Wrapped gives you straight answers without trading jargon — live in{" "}
-              <strong>Telegram</strong> and here on the <strong>web</strong>, always from your own
-              wallet.
+              Whether you drop a token address, voice note, or chart screenshot in{" "}
+              <strong>Telegram</strong> — or split a bill in local currency and swap here on the{" "}
+              <strong>web</strong> — Wrapped gives you straight answers without trading jargon,
+              always from your own wallet.
             </p>
 
             {/* Elevated Address Search Bar */}
